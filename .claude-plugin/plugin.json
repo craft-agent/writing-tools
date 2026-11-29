@@ -1,6 +1,6 @@
 {
   "name": "writing-tools",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Japanese writing tools for coding agents: a neutral inspector and the skill that uses it.",
   "author": {
     "name": "craftsamo",
