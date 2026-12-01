@@ -1,7 +1,7 @@
 # 診断と thorough 見直しの手順
 
 文章を評価するときの判断基準と報告形式です。
-ツールの報告（[inspection.md](inspection.md)）と目視確認（[inspection.md](inspection.md#手で確かめること)）を合わせて判断します。
+ツールの報告（[inspection.md](inspection.md)）と目視確認（[inspection.md](inspection.md#3-目で確かめる項目)）を合わせて判断します。
 
 ## 1. 診断（「診断して」「どこが不自然か見て」）
 
