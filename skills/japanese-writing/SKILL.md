@@ -24,6 +24,7 @@ metadata:
 
 丁寧体と常体、和文と英単語のあいだの空白、全角と半角の括弧はいずれも正当な流儀です。
 対象で決まっている値だけを規約引数としてツールへ渡し、決まっていない項目は渡しません。
+なお、指定も既存文書もない新規執筆では丁寧体（「です・ます」調）を基本とし、「である」調は論文・公的文書や対象規約で指定がある場合のみ使います。
 
 ## 絶対に守る5規律
 
@@ -86,6 +87,8 @@ thorough を求められたときに手順を黙って省きません。
   - `genre` / `stance` の選び方とジャンル別指針（技術・業務・記事・エッセイ・やさしい日本語） → [references/genres.md](references/genres.md)
   - `writing_text_read` の引数・出力仕様・目視確認項目 → [references/inspection.md](references/inspection.md)
 - **定型文書（依頼が名指ししたときだけ該当1ファイルを開く）**:
-  - [議事録](references/doctypes/minutes.md) / [報告書・障害報告](references/doctypes/report.md) / [手順書](references/doctypes/procedure.md) / [企画書・提案書](references/doctypes/proposal.md) / [スライド構成](references/doctypes/slides.md)
+  - 会議・報告: [議事録](references/doctypes/minutes.md) / [調査・業務報告書](references/doctypes/report.md) / [障害報告・ポストモーテム](references/doctypes/incident.md)
+  - 運用・提案・連絡: [手順書・社内ガイド](references/doctypes/procedure.md) / [企画書・提案書・検討メモ](references/doctypes/proposal.md) / [スライド構成案](references/doctypes/slides.md) / [メール・チャット連絡](references/doctypes/email.md)
+  - 技術・発信: [技術仕様書・設計書・ADR](references/doctypes/spec.md) / [GitHub Issue・PR 本文](references/doctypes/issue-pr.md) / [技術記事・ブログ](references/doctypes/article.md)
 - **ツール指摘の判断基準（`findings[].reference` が指した節だけ開く）**:
   - [references/notation.md](references/notation.md) / [references/expression.md](references/expression.md) / [references/readability.md](references/readability.md) / [references/revision.md](references/revision.md)
