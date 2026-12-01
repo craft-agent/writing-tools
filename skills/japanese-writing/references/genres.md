@@ -12,7 +12,7 @@
 | `general`   | 下記に当てはまらない文書、種類が不明なとき           | —                                                                                                                                                                                                                                |
 | `technical` | Issue・PR・仕様書・手順書・設計書・README・技術記事  | [手順書・ガイド](doctypes/procedure.md)、[技術仕様書・設計書](doctypes/spec.md)、[GitHub Issue・PR](doctypes/issue-pr.md)、[技術記事](doctypes/article.md)                                                                       |
 | `business`  | 依頼・報告・障害報告・提案・議事録・メール・スライド | [議事録](doctypes/minutes.md)、[調査・業務報告](doctypes/report.md)、[障害報告](doctypes/incident.md)、[企画書・検討メモ](doctypes/proposal.md)、[スライド構成案](doctypes/slides.md)、[メール・チャット連絡](doctypes/email.md) |
-| `essay`     | エッセイ・コラム・ブログ・体験記                     | [記事・ブログ](doctypes/article.md)、読み物全般                                                                                                                                                                                  |
+| `essay`     | エッセイ・コラム・ブログ・体験記・個人発信           | [記事・ブログ](doctypes/article.md)、[SNS 投稿・個人メッセージ](doctypes/social.md)、読み物全般                                                                                                                                  |
 
 ## 2. ジャンル別の実践規律
 
