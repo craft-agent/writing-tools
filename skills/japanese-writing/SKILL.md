@@ -1,14 +1,14 @@
 ---
 name: japanese-writing
-description: "Use when writing, revising, diagnosing or normalizing Japanese prose: documents, GitHub issues and PR descriptions, specs, articles, reports, minutes, emails and slide outlines. Triggers include 読みやすくして, 自然な日本語に, 推敲して, 校正して, 診断して, AIっぽさを消して, 表記を揃えて, 表記ゆれを直して, 書き直した文を確認して. Inspects the text with writing_text_read (notation, expression, readability, outline, terms), and compares a revision with its original so that numbers, names and hedges are not lost. It holds no house style: it follows the request, then the target's own conventions, and otherwise holds a text to its own consistency. Not for ordinary conversation, translation files (i18n) or Markdown formatting alone."
+description: "Use when writing, revising, diagnosing or normalizing Japanese prose: documents, GitHub issues and PR descriptions, specs, articles, reports, minutes, emails and slide outlines, and text written to be heard: video narration scripts, text read aloud by a speech engine (TTS) and spoken replies. Triggers include 読みやすくして, 自然な日本語に, 推敲して, 校正して, 診断して, AIっぽさを消して, 表記を揃えて, 表記ゆれを直して, 書き直した文を確認して, ナレーション原稿, 読み上げ用に, 話し言葉にして. Inspects the text with writing_text_read (notation, expression, readability, outline, terms), and compares a revision with its original so that numbers, names and hedges are not lost. It holds no house style: it follows the request, then the target's own conventions, and otherwise holds a text to its own consistency. Not for ordinary text conversation, translation files (i18n), Markdown formatting alone, or producing audio, subtitle timing and video editing."
 metadata:
   toolset: text
 ---
 
 # 日本語の文章を書く・直す・診断する
 
-日本語の成果物（GitHub Issue・PR 本文、仕様書・設計書、記事・エッセイ、報告書・議事録・手順書・企画書・メール・スライド構成、SNS 投稿・個人メッセージ）を書いたり推敲・診断したりするときに使います。
-通常の雑談、翻訳リソース（i18n）、Markdown 整形のみの作業には使いません。
+日本語の成果物（GitHub Issue・PR 本文、仕様書・設計書、記事・エッセイ、報告書・議事録・手順書・企画書・メール・スライド構成、SNS 投稿・個人メッセージ、動画ナレーション台本・読み上げ原稿・会話の音声応答）を書いたり推敲・診断したりするときに使います。
+文字での通常の雑談、翻訳リソース（i18n）、Markdown 整形のみの作業、音声や映像そのものの制作には使いません。
 
 目的は人工的な文体を押し付けることではなく、**事実と論理の正確さを保ちつつ、読み手の負担になる癖だけを引き算で取り除くこと**です。
 検査にはツール `writing_text_read`（`inspect` / `compare`）を使い、スクリプトは自作しません。
@@ -50,12 +50,13 @@ metadata:
 
 ## 依頼別の進め方
 
-| 依頼           | まず開くリファレンス                                                                                 | 実行ルート                                                                                                            |
-| -------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 書く           | [drafting.md](references/drafting.md)（必要に応じて [genres.md](references/genres.md) や下の文書型） | 読み手・目的・構成を決めて執筆 → 全体を `inspect` で検査 → 引っかかりを修正して報告                                   |
-| 直す・推敲する | [editing.md](references/editing.md)                                                                  | 原文を通読し `inspect` → 判断して修正 → `compare`（`original` 付き）と `inspect` で検証して報告（診断だけで止めない） |
-| 診断する       | [evaluation.md](references/evaluation.md)                                                            | 全チェックで `inspect` → 全文を通読し所見を返す（依頼されるまで本文を書き換えない）                                   |
-| 表記を整える   | [notation.md](references/notation.md)                                                                | `checks: ["notation"]` と対象規約で `inspect` → 表記のみ修正 → `compare` で数値・名称の変化がないか確認して報告       |
+| 依頼           | まず開くリファレンス                                                                                 | 実行ルート                                                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 書く           | [drafting.md](references/drafting.md)（必要に応じて [genres.md](references/genres.md) や下の文書型） | 読み手・目的・構成を決めて執筆 → 全体を `inspect` で検査 → 引っかかりを修正して報告                                                       |
+| 直す・推敲する | [editing.md](references/editing.md)                                                                  | 原文を通読し `inspect` → 判断して修正 → `compare`（`original` 付き）と `inspect` で検証して報告（診断だけで止めない）                     |
+| 診断する       | [evaluation.md](references/evaluation.md)                                                            | 全チェックで `inspect` → 全文を通読し所見を返す（依頼されるまで本文を書き換えない）                                                       |
+| 表記を整える   | [notation.md](references/notation.md)                                                                | `checks: ["notation"]` と対象規約で `inspect` → 表記のみ修正 → `compare` で数値・名称の変化がないか確認して報告                           |
+| 声で届ける     | [spoken.md](references/spoken.md)（用途に応じて下の文書型）                                          | 聞き手・画面の有無・口調を決めて執筆 → 表示用の本文を `inspect` で検査 → 元の原稿があれば `compare` で照合 → 読みと尺の未確認を添えて報告 |
 
 作業の深さは **quick（既定）** と **thorough** の2段階です。
 迷ったら quick で進め、thorough でも対応できる旨を一言添えます。
@@ -86,9 +87,11 @@ thorough を求められたときに手順を黙って省きません。
   - 診断の返し方・thorough 時の6観点採点と合格点 → [references/evaluation.md](references/evaluation.md)
   - `genre` / `stance` の選び方とジャンル別指針（技術・業務・記事・エッセイ・やさしい日本語） → [references/genres.md](references/genres.md)
   - `writing_text_read` の引数・出力仕様・目視確認項目 → [references/inspection.md](references/inspection.md)
+  - 声で届ける文章（口調、言い添え、表示用と読み上げ用の分離、尺） → [references/spoken.md](references/spoken.md)
 - **定型文書（依頼が名指ししたときだけ該当1ファイルを開く）**:
   - 会議・報告: [議事録](references/doctypes/minutes.md) / [調査・業務報告書](references/doctypes/report.md) / [障害報告・ポストモーテム](references/doctypes/incident.md)
   - 運用・提案・連絡: [手順書・社内ガイド](references/doctypes/procedure.md) / [企画書・提案書・検討メモ](references/doctypes/proposal.md) / [スライド構成案](references/doctypes/slides.md) / [メール・チャット連絡](references/doctypes/email.md)
   - 技術・発信: [技術仕様書・設計書・ADR](references/doctypes/spec.md) / [GitHub Issue・PR 本文](references/doctypes/issue-pr.md) / [技術記事・ブログ](references/doctypes/article.md) / [SNS 投稿・個人メッセージ](references/doctypes/social.md)
+  - 声: [動画ナレーション台本](references/doctypes/narration.md) / [会話の音声応答](references/doctypes/voice-reply.md)
 - **ツール指摘の判断基準（`findings[].reference` が指した節だけ開く）**:
   - [references/notation.md](references/notation.md) / [references/expression.md](references/expression.md) / [references/readability.md](references/readability.md) / [references/revision.md](references/revision.md)
