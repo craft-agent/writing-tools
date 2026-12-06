@@ -27,6 +27,27 @@ describe("the text the notation check reads", () => {
     expect(hits("> - 日本語Python", { latin_spacing: "spaced" })).toEqual([])
   })
 
+  test("reads prose, headings, list items and table cells inside a GitHub alert, but not a nested quotation", () => {
+    const alert = [
+      "> [!WARNING]",
+      "> 日本語Python",
+      ">",
+      "> ### 日本語Ruby",
+      "> - 日本語Go",
+      "> | 日本語Rust |",
+      "> | --- |",
+      "> | 日本語Perl |",
+      "> > 日本語Swift",
+    ].join("\n")
+    expect(hits(alert, { latin_spacing: "spaced" })).toEqual([
+      ["latin_spacing", "語P"],
+      ["latin_spacing", "語R"],
+      ["latin_spacing", "語G"],
+      ["latin_spacing", "語R"],
+      ["latin_spacing", "語P"],
+    ])
+  })
+
   test("counts only what it reads towards a majority", () => {
     const text = "日本語 Python\n日本語 Ruby\n\n> 日本語Go\n> 日本語Rust\n\n日本語Perl"
     expect(hits(text)).toEqual([["latin_spacing", "語P"]])

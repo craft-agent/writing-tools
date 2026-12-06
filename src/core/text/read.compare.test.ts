@@ -62,6 +62,20 @@ describe("writing_text_read, method compare", () => {
   test("reads two empty texts", async () => {
     expect((await revise("", "")).findings).toEqual([])
   })
+
+  test("compares numbers and names inside a GitHub alert while still ignoring a quotation", async () => {
+    const alertReport = await revise("> [!WARNING]\n> 上限は30件です。", "> [!WARNING]\n> 上限はです。")
+    expect(alertReport.findings.map(({ rule, original_line }) => [rule, original_line])).toEqual([["number_lost", 2]])
+    expect((await revise("> 上限は30件です。", "> 上限はです。")).findings).toEqual([])
+  })
+
+  test("leaves a marker in the middle of a quotation as part of the quotation", async () => {
+    const report = await revise(
+      "> 引用です。\n>\n> [!WARNING]\n> 第三者の上限は30件。",
+      "> 引用です。\n>\n> [!WARNING]\n> 第三者の上限です。",
+    )
+    expect(report.findings).toEqual([])
+  })
 })
 
 describe("writing_text_read, the report of compare", () => {

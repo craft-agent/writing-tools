@@ -1,7 +1,8 @@
 import type { Block, Line } from "./model"
 
 /** Whether a line extends the block of the line before it, which has the same kind. */
-function continuesBlock(line: Line, itemStarts: ReadonlySet<number>): boolean {
+function continuesBlock(line: Line, previous: Line, itemStarts: ReadonlySet<number>): boolean {
+  if (line.alert !== previous.alert) return false
   switch (line.kind) {
     case "prose":
     case "quote":
@@ -31,7 +32,7 @@ export function buildBlocks(lines: readonly Line[], itemStarts: ReadonlySet<numb
       close()
       continue
     }
-    if (open !== null && open.kind === line.kind && continuesBlock(line, itemStarts)) {
+    if (open !== null && open.kind === line.kind && continuesBlock(line, open.last, itemStarts)) {
       open.last = line
       open.numbers.push(line.number)
       continue

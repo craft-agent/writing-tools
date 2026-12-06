@@ -106,6 +106,25 @@ describe("inspect with a rule that needs tokens", () => {
     expect(report.not_run).toEqual([])
     expect(seen[0]!.tokens.size).toBe(0)
   })
+
+  test("reads a multi-line GitHub alert with the leading `>` blanked and offsets in the text", async () => {
+    const alertText = "> [!IMPORTANT]\n> 一行目を\n> 見る。"
+    const bridge = await fakeBridge()
+    await bridge.reply(
+      okReply([
+        {
+          tokens: [rawToken("一行目", 0, 3), rawToken("を", 3, 4), rawToken("見る", 7, 9, 1), rawToken("。", 9, 10)],
+        },
+      ]),
+    )
+    const { checks, seen } = morphologyChecks()
+    const doc = readDocument(alertText)
+    await inspect(doc, { method: "inspect", text: alertText }, {}, checks, engineOf(bridge))
+    expect(await sentSegments(bridge)).toEqual(["一行目を   見る。"])
+    for (const token of [...seen[0]!.tokens.values()].flat()) {
+      expect(doc.text.slice(token.start, token.end)).toBe(token.surface)
+    }
+  })
 })
 
 describe("inspect without a need for tokens", () => {

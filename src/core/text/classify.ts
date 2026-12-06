@@ -20,6 +20,8 @@ const FRONT_MATTER_CLOSERS = [FRONT_MATTER_FENCE, "..."]
 
 const FENCE_OPEN = /^[ \t]*(`{3,}|~{3,})(.*)$/
 const FENCE_CLOSE = /^[ \t]*(`{3,}|~{3,})[ \t]*$/
+const ALERT_OPEN = /^ {0,3}>[ \t]? {0,3}\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*$/i
+const ALERT_MARKER = /^ {0,3}>[ \t]?/
 const QUOTE = /^ {0,3}>/
 const QUOTE_MARKER = /^ {0,3}(?:>[ \t]?)+/
 const ATX = /^ {0,3}(#{1,6})(?:[ \t]+|$)/
@@ -98,17 +100,20 @@ function listOf(marker: string): OpenList {
 }
 
 /** Gives a prose line the kind and content range of a line a later line turns into a heading or a table row. */
-function retag(line: Line, raw: string, kind: LineKind, level?: number): void {
+function retag(line: Line, text: string, kind: LineKind, level?: number): void {
+  const body = text.slice(line.contentStart, line.end)
+  const start = line.contentStart + /^[ \t]*/.exec(body)![0].length
   line.kind = kind
-  line.contentStart = line.start + /^[ \t]*/.exec(raw)![0].length
-  line.contentEnd = line.start + raw.trimEnd().length
+  line.contentEnd = Math.max(start, line.contentStart + body.trimEnd().length)
+  line.contentStart = start
   if (level !== undefined) line.level = level
 }
 
 /**
  * Gives every line of the text its kind, and finds the masks that belong to the
- * block structure: front matter, code blocks, reference definitions and HTML
- * comments, with the inline ones of the lines that are read.
+ * block structure: front matter, code blocks, reference definitions, GitHub
+ * alert markers and HTML comments, with the inline ones of the lines that are
+ * read.
  */
 export function classifyLines(text: string, ranges: readonly LineRange[]): Classified {
   const lines: Line[] = []
@@ -119,7 +124,11 @@ export function classifyLines(text: string, ranges: readonly LineRange[]): Class
   const frontEnd = frontMatterEnd(text, ranges)
   let fence: Fence | null = null
   let fenceStart = 0
+  let alertOpen = false
   let quoteOpen = false
+  // Whether the line before belongs to a quotation, a `>` line without text included;
+  // `quoteOpen` only says its paragraph goes on.
+  let inQuote = false
   let list: OpenList | null = null
   let inTable = false
 
@@ -127,16 +136,45 @@ export function classifyLines(text: string, ranges: readonly LineRange[]): Class
     const { start, end } = ranges[index]
     const raw = text.slice(start, end)
     const previous: Line | undefined = lines[index - 1]
-    const inComment = inline.commentStart !== null
-    const wasTable = inTable
+    let wasTable = inTable
     inTable = false
+    const wasQuote: boolean = inQuote
+    inQuote = false
     maskedLines.push("")
 
-    const add = (kind: LineKind, contentStart = start, contentEnd = end, level?: number): void => {
-      lines.push({ number: index + 1, start, end, kind, contentStart, contentEnd, ...(level ? { level } : {}) })
+    if (alertOpen && !ALERT_MARKER.test(raw)) {
+      const alertEnd = ranges[index - 1].end
+      if (fence !== null) {
+        masks.push({ start: fenceStart, end: alertEnd, kind: "code_block" })
+        fence = null
+      }
+      if (inline.commentStart !== null) {
+        masks.push({ start: inline.commentStart, end: alertEnd, kind: "comment" })
+        inline.commentStart = null
+      }
+      alertOpen = false
+      quoteOpen = false
+      list = null
+      wasTable = false
     }
-    const indent = indentOf(raw)
-    const contentFrom = start + /^[ \t]*/.exec(raw)![0].length
+
+    const inComment = inline.commentStart !== null
+    const alertPrefix = alertOpen ? ALERT_MARKER.exec(raw)![0].length : 0
+    const bodyStart = start + alertPrefix
+    const body = alertPrefix > 0 ? raw.slice(alertPrefix) : raw
+
+    const add = (kind: LineKind, contentStart = bodyStart, contentEnd = end, level?: number): void => {
+      lines.push({
+        number: index + 1,
+        start,
+        end,
+        kind,
+        contentStart,
+        contentEnd,
+        ...(level ? { level } : {}),
+        ...(alertOpen ? { alert: true } : {}),
+      })
+    }
 
     if (index <= frontEnd) {
       if (index === frontEnd) masks.push({ start: 0, end, kind: "front_matter" })
@@ -144,7 +182,7 @@ export function classifyLines(text: string, ranges: readonly LineRange[]): Class
       continue
     }
     if (fence !== null) {
-      if (closesFence(raw, fence)) {
+      if (closesFence(body, fence)) {
         masks.push({ start: fenceStart, end, kind: "code_block" })
         fence = null
       }
@@ -152,75 +190,102 @@ export function classifyLines(text: string, ranges: readonly LineRange[]): Class
       continue
     }
 
+    if (
+      !inComment &&
+      !alertOpen &&
+      !quoteOpen &&
+      !wasQuote &&
+      (list === null || indentOf(raw) < list.indent) &&
+      ALERT_OPEN.test(raw)
+    ) {
+      list = null
+      alertOpen = true
+      masks.push({ start, end, kind: "alert" })
+      add("excluded", end, end)
+      continue
+    }
+
+    if (alertPrefix > 0 && !inComment) masks.push({ start, end: bodyStart, kind: "alert" })
+
+    const indent = indentOf(body)
+    const contentFrom = bodyStart + /^[ \t]*/.exec(body)![0].length
+
+    // A `>` inside a comment is a quotation's only when the comment began in one.
+    if (QUOTE.test(body)) inQuote = !inComment || wasQuote
     if (!inComment) {
-      if (QUOTE.test(raw)) {
-        const marker = QUOTE_MARKER.exec(raw)![0].length
-        const masked = scanInline(text, start, end, inline, masks)
+      if (QUOTE.test(body)) {
+        const marker = QUOTE_MARKER.exec(body)![0].length
+        const masked = scanInline(text, bodyStart, end, inline, masks)
         maskedLines[index] = masked
         if (list !== null && indent < list.indent) list = null
         quoteOpen = !BLANK.test(masked.slice(marker))
-        if (quoteOpen) add("quote", start + marker)
+        if (quoteOpen) add("quote", bodyStart + marker)
         else add("excluded")
         continue
       }
-      if (!NOT_BLANK.test(raw)) {
+      if (!NOT_BLANK.test(body)) {
         quoteOpen = false
         if (list !== null) list.blank = true
         add("excluded")
         continue
       }
-      if (quoteOpen && !ATX.test(raw) && !LIST_MARKER.test(raw) && !THEMATIC.test(raw) && fenceOf(raw) === null) {
-        const masked = scanInline(text, start, end, inline, masks)
+      if (quoteOpen && !ATX.test(body) && !LIST_MARKER.test(body) && !THEMATIC.test(body) && fenceOf(body) === null) {
+        const masked = scanInline(text, bodyStart, end, inline, masks)
         maskedLines[index] = masked
         quoteOpen = !BLANK.test(masked)
+        inQuote = quoteOpen
         if (quoteOpen) add("quote", contentFrom)
         else add("excluded")
         continue
       }
       quoteOpen = false
-      const opening = fenceOf(raw)
+      const opening = fenceOf(body)
       if (opening !== null && indent - (list !== null && indent >= list.indent ? list.indent : 0) < CODE_INDENT) {
         if (list !== null && indent < list.indent) list = null
         fence = opening
-        fenceStart = start
+        fenceStart = bodyStart
         add("excluded")
         continue
       }
       if (indent >= (list?.indent ?? 0) + CODE_INDENT) {
-        masks.push({ start, end, kind: "code_block" })
+        masks.push({ start: bodyStart, end, kind: "code_block" })
         add("excluded")
         continue
       }
-      const marker = LIST_MARKER.exec(raw)
-      const inner = marker === null ? null : fenceOf(raw.slice(marker[0].length))
+      const marker = LIST_MARKER.exec(body)
+      const inner = marker === null ? null : fenceOf(body.slice(marker[0].length))
       if (marker !== null && inner !== null) {
         list = listOf(marker[0])
         fence = inner
-        fenceStart = start + marker[0].length
+        fenceStart = bodyStart + marker[0].length
         add("excluded")
         continue
       }
-      if (REFERENCE_DEFINITION.test(raw)) {
-        masks.push({ start, end, kind: "link_target" })
+      if (REFERENCE_DEFINITION.test(body)) {
+        masks.push({ start: bodyStart, end, kind: "link_target" })
         add("excluded")
         continue
       }
     }
 
-    const masked = scanInline(text, start, end, inline, masks)
+    const masked =
+      alertPrefix > 0 && inComment
+        ? scanInline(text, start, end, inline, masks).slice(alertPrefix)
+        : scanInline(text, bodyStart, end, inline, masks)
     maskedLines[index] = masked
     if (BLANK.test(masked)) {
       add("excluded")
       continue
     }
-    if (previous?.kind === "prose" && maskedLines[index - 1].includes("|") && isDelimiterRow(masked)) {
-      retag(previous, text.slice(previous.start, previous.end), "table")
+    const sameContainer = previous?.alert === (alertOpen ? true : undefined)
+    if (sameContainer && previous?.kind === "prose" && maskedLines[index - 1].includes("|") && isDelimiterRow(masked)) {
+      retag(previous, text, "table")
       inTable = true
       add("excluded")
       continue
     }
-    if (SETEXT.test(masked) && previous?.kind === "prose") {
-      retag(previous, text.slice(previous.start, previous.end), "heading", masked.includes("=") ? 1 : 2)
+    if (sameContainer && SETEXT.test(masked) && previous?.kind === "prose") {
+      retag(previous, text, "heading", masked.includes("=") ? 1 : 2)
       list = null
       add("excluded")
       continue
@@ -235,13 +300,18 @@ export function classifyLines(text: string, ranges: readonly LineRange[]): Class
       const task = TASK_BOX.exec(masked.slice(item[0].length))
       list = listOf(item[0])
       itemStarts.add(index + 1)
-      add("list", start + item[0].length + (task?.[0].length ?? 0))
+      add("list", bodyStart + item[0].length + (task?.[0].length ?? 0))
       continue
     }
     const heading = ATX.exec(masked)
     if (heading !== null) {
       list = null
-      add("heading", start + heading[0].length, start + headingContentEnd(masked, heading[0].length), heading[1].length)
+      add(
+        "heading",
+        bodyStart + heading[0].length,
+        bodyStart + headingContentEnd(masked, heading[0].length),
+        heading[1].length,
+      )
       continue
     }
     if (wasTable && masked.includes("|")) {

@@ -2,12 +2,13 @@
 export type LineKind = "prose" | "heading" | "list" | "table" | "quote" | "excluded"
 
 /** What a masked span is: the reason its text is never checked. */
-export type MaskKind = "front_matter" | "code_block" | "code" | "url" | "link_target" | "html" | "comment" | "escape"
+export type MaskKind =
+  "front_matter" | "code_block" | "code" | "url" | "link_target" | "html" | "comment" | "escape" | "alert"
 
 /** A span of the text that no check reads: UTF-16 offsets into the text as given, `end` exclusive. */
 export type Mask = { start: number; end: number; kind: MaskKind }
 
-/** The character that stands in `masked` for every masked UTF-16 unit. */
+/** The character that stands in `masked` for every masked UTF-16 unit but those of an `alert` marker, which are spaces. */
 export const MASK_CHAR = "\u0000"
 
 /** One line of the text, with the part of it a check reads. */
@@ -24,6 +25,8 @@ export type Line = {
   contentEnd: number
   /** A heading's level, 1 to 6, for ATX and setext headings. */
   level?: number
+  /** Present on a line inside a GitHub alert block, so a block never crosses its edge. */
+  alert?: true
 }
 
 /** The lines that read as one unit: a paragraph, a list item with its continuation lines, a heading, a table row or a quotation paragraph. */
@@ -60,7 +63,7 @@ export type Sentence = {
 export type TextDocument = {
   /** The text as given. */
   text: string
-  /** The text with every masked UTF-16 unit replaced by {@link MASK_CHAR}; line breaks are kept. */
+  /** The text with every masked UTF-16 unit replaced by {@link MASK_CHAR}, or by a space where the mask is an `alert` marker; line breaks are kept. */
   masked: string
   /** Sorted by `start`, never overlapping. */
   masks: readonly Mask[]

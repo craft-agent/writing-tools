@@ -757,7 +757,15 @@ changed, and endings moved against `stance`.
   targets, HTML comments and front matter. Their text is masked, not removed,
   so every position still points into the text as given. Quotations
   (`>` blocks) are someone else's words: the checks read neither their
-  notation nor their register.
+  notation nor their register. GitHub alert blocks (`> [!NOTE]`, `> [!TIP]`,
+  `> [!IMPORTANT]`, `> [!WARNING]` and `> [!CAUTION]`) are the writer's own
+  callouts, not quotations: their marker line and leading `>` markers are
+  read as spaces, as indentation is, and the lines inside are read like the
+  rest of the text, while a nested `>` inside one stays a quotation. A block
+  is an alert only where GitHub renders one: the marker stands alone on the
+  first line of a quotation that is not inside a list item. Anywhere else, as
+  after a blank `>` line of a quotation already open, the marker is text of
+  that quotation.
 - **A sentence may span lines.** A paragraph's soft line breaks do not end a
   sentence; a blank line, a heading, a list item or a table row does. Text
   wrapped at a fixed width then reads as the sentences it holds.
