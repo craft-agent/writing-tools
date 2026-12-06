@@ -16,6 +16,12 @@ describe("ending_repetition", () => {
     expect(why("今日は晴れです。明日は雨です。週末は曇りです。")).toEqual(['3 sentences in a row end in "です"'])
   })
 
+  test("reads the wording before a run of terminators", () => {
+    const text = "一つ目です!!二つ目です!!三つ目です!!"
+    expect(find(text)).toEqual(["です!!"])
+    expect(why(text)).toEqual(['3 sentences in a row end in "です"'])
+  })
+
   test("reports a longer run once, naming the whole run", () => {
     const text = "雨が降りました。風が吹きました。雪が積もりました。日が差しました。"
     expect(find(text)).toEqual(["ました。"])

@@ -26,6 +26,13 @@ describe("alignSentences", () => {
     expect(alignment.added).toEqual([])
   })
 
+  test("pairs sentences ending in a run of marks without a unit of their own for the second mark", () => {
+    const { alignment } = align(["本当ですか！？次です。"], ["本当ですか！！次です。"])
+    expect(alignment.pairs.map(({ kind }) => kind)).toEqual(["changed", "unchanged"])
+    expect(alignment.dropped).toEqual([])
+    expect(alignment.added).toEqual([])
+  })
+
   test("pairs a revised sentence with the one it came from as changed, by likeness", () => {
     expect(pairsOf(["価格は30円です。"], ["価格は20円です。"])).toEqual([
       ["価格は30円です。", "価格は20円です。", "changed"],

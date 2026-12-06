@@ -65,6 +65,7 @@ describe("sentence_break as a convention", () => {
       ["sentence_break", "？"],
     ])
     expect(hits("本当ですか！？次です。", { sentence_break: "line" })).toEqual([["sentence_break", "？次"]])
+    expect(hits("一文目です。！？", { sentence_break: "line" })).toEqual([])
   })
 
   test("takes a ． after a digit for a list number or a decimal point, not for a sentence end", () => {

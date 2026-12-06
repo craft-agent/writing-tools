@@ -135,6 +135,41 @@ describe("sentences", () => {
     ])
   })
 
+  test("end one sentence at the last mark of a run of ！ ？ ! and ?", () => {
+    expect(sentencesOf("本当ですか！？\n次です。")).toEqual([
+      ["本当ですか！？", "？"],
+      ["次です。", "。"],
+    ])
+    expect(sentencesOf("一？！二！！三？？")).toEqual([
+      ["一？！", "！"],
+      ["二！！", "！"],
+      ["三？？", "？"],
+    ])
+    expect(sentencesOf("本当！?OK")).toEqual([
+      ["本当！?", "?"],
+      ["OK", null],
+    ])
+    expect(sentencesOf("終わり。！")).toEqual([
+      ["終わり。", "。"],
+      ["！", "！"],
+    ])
+    expect(sentencesOf("本当！」？")).toEqual([
+      ["本当！」", "！"],
+      ["？", "？"],
+    ])
+    expect(sentencesOf("本当！ ？")).toEqual([
+      ["本当！", "！"],
+      ["？", "？"],
+    ])
+    expect(sentencesOf("**本当ですか！？**次です。")).toEqual([
+      ["**本当ですか！？**", "？"],
+      ["次です。", "。"],
+    ])
+    expect(sentencesOf("「本当！？」と言った。")).toEqual([["「本当！？」と言った。", "。"]])
+    expect(sentencesOf("X!?Y")).toEqual([["X!?Y", null]])
+    expect(sentencesOf("。")).toEqual([["。", "。"]])
+  })
+
   test("end a block's last sentence without a terminator", () => {
     expect(sentencesOf("終わった。続きがある")).toEqual([
       ["終わった。", "。"],

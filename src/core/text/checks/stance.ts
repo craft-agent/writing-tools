@@ -87,8 +87,8 @@ export const STANCE_NOUNS: Record<Stance, string> = {
  */
 export function findStanceEnding(doc: TextDocument, stance: Stance): RawFinding[] {
   const sentences = terminatedSentences(doc, COUNTED_KINDS)
-  return sentences.flatMap(({ text, offsets, terminatorAt }, order) => {
-    const found = classifyStanceEnding(text.slice(0, terminatorAt))
+  return sentences.flatMap(({ text, offsets, terminatorAt, wordingEnd }, order) => {
+    const found = classifyStanceEnding(text.slice(0, wordingEnd))
     if (found === undefined || !CONFLICTS[stance].includes(found.kind)) return []
     if (stance === "explanation" && order === sentences.length - 1) return []
     return [

@@ -23,6 +23,13 @@ describe("the revision check, endings moved against the stance", () => {
     ])
   })
 
+  test("reads the ending before a run of terminators", async () => {
+    const report = await revise("見出し\n\nログを確認します。", "見出し\n\nログを確認してください!!", {
+      stance: "explanation",
+    })
+    expect(report.findings.map(({ rule }) => rule)).toEqual(["stance_ending_moved"])
+  })
+
   test("runs only with a stance, and is not listed in not_run without one", async () => {
     const report = await revise("ログを確認します。", "ログを確認してください。")
     expect(report.findings).toEqual([])

@@ -1,4 +1,4 @@
-import { MASK_CHAR, type LineKind, type Sentence, type TextDocument } from "../model"
+import { MASK_CHAR, RUN_MARKS, type LineKind, type Sentence, type TextDocument } from "../model"
 import type { Occurrence } from "./convention"
 
 /** The value of `register` a sentence ending writes. */
@@ -51,9 +51,9 @@ export function stripTrailing(text: string): string {
 }
 
 /**
- * The register a sentence's wording ends in, from the text before its
- * terminator, or `undefined` when it ends in neither (a noun, a particle).
- * `index` is where the matched ending starts in `body`.
+ * The register a sentence's wording ends in, from the text before the
+ * terminators it ends in, or `undefined` when it ends in neither (a noun, a
+ * particle). `index` is where the matched ending starts in `body`.
  */
 export function classifyEnding(body: string): Ending | undefined {
   const text = stripTrailing(body)
@@ -71,8 +71,26 @@ export type Wording = {
   text: string
   /** Where each character of `text` is in the document's text. */
   offsets: readonly number[]
-  /** Where the terminator is in `text`. */
+  /** Where the terminator is in `text`: the last mark of a run. */
   terminatorAt: number
+  /**
+   * Where the run of terminators the sentence ends in starts in `text`, so the
+   * wording is `text.slice(0, wordingEnd)`; `terminatorAt` when the terminator
+   * stands alone.
+   */
+  wordingEnd: number
+}
+
+/**
+ * Where the run of terminators that ends at `at` in the masked text starts:
+ * the marks right before it, with nothing between them; `at` when the mark
+ * there forms no run.
+ */
+export function runStart(masked: string, at: number): number {
+  if (!RUN_MARKS.has(masked[at])) return at
+  let start = at
+  while (start > 0 && RUN_MARKS.has(masked[start - 1])) start--
+  return start
 }
 
 /** The sentence's characters without the masked units, and where each one is in the text. */
@@ -87,7 +105,9 @@ export function terminatedSentences(doc: TextDocument, kinds: ReadonlySet<LineKi
   return doc.sentences.flatMap((sentence) => {
     if (!kinds.has(sentence.kind) || sentence.terminator === null) return []
     const { text, offsets } = visible(doc.masked, sentence)
-    return [{ sentence, text, offsets, terminatorAt: text.lastIndexOf(sentence.terminator) }]
+    const terminatorAt = text.lastIndexOf(sentence.terminator)
+    const run = Math.max(sentence.start, runStart(doc.masked, offsets[terminatorAt]))
+    return [{ sentence, text, offsets, terminatorAt, wordingEnd: offsets.indexOf(run) }]
   })
 }
 
@@ -98,8 +118,8 @@ export function terminatedSentences(doc: TextDocument, kinds: ReadonlySet<LineKi
  * counted.
  */
 export function findRegister(doc: TextDocument): Occurrence[] {
-  return terminatedSentences(doc, COUNTED_KINDS).flatMap(({ text, offsets, terminatorAt }) => {
-    const ending = classifyEnding(text.slice(0, terminatorAt))
+  return terminatedSentences(doc, COUNTED_KINDS).flatMap(({ text, offsets, terminatorAt, wordingEnd }) => {
+    const ending = classifyEnding(text.slice(0, wordingEnd))
     if (ending === undefined) return []
     return [{ value: ending.register, start: offsets[ending.index], end: offsets[terminatorAt] + 1 }]
   })
