@@ -31,6 +31,70 @@ describe("sentences", () => {
     ])
   })
 
+  test("take the emphasis delimiters that close an emphasis opened before the terminator into the sentence", () => {
+    expect(sentencesOf("**最初です。**次です。")).toEqual([
+      ["**最初です。**", "。"],
+      ["次です。", "。"],
+    ])
+    expect(sentencesOf("*一。*二。")).toEqual([
+      ["*一。*", "。"],
+      ["二。", "。"],
+    ])
+    expect(sentencesOf("~~一。~~二。")).toEqual([
+      ["~~一。~~", "。"],
+      ["二。", "。"],
+    ])
+    expect(sentencesOf("__一。__二。")).toEqual([
+      ["__一。__", "。"],
+      ["二。", "。"],
+    ])
+    expect(sentencesOf("**彼は言った。」**次。")).toEqual([
+      ["**彼は言った。」**", "。"],
+      ["次。", "。"],
+    ])
+    expect(sentencesOf("*終わり。*」次。")).toEqual([
+      ["*終わり。*」", "。"],
+      ["次。", "。"],
+    ])
+    expect(sentencesOf("**一。二。**三。")).toEqual([
+      ["**一。", "。"],
+      ["二。**", "。"],
+      ["三。", "。"],
+    ])
+  })
+
+  test("leave the delimiters that open the next emphasis with the next sentence", () => {
+    expect(sentencesOf("一です。**二**です。")).toEqual([
+      ["一です。", "。"],
+      ["**二**です。", "。"],
+    ])
+    expect(sentencesOf("範囲は1~3です。~~削除。~~次。")).toEqual([
+      ["範囲は1~3です。", "。"],
+      ["~~削除。~~", "。"],
+      ["次。", "。"],
+    ])
+    expect(sentencesOf("\\*一。*二。")).toEqual([
+      ["*一。", "。"],
+      ["*二。", "。"],
+    ])
+    expect(sentencesOf("**一。**\n\n**二。**次。")).toEqual([
+      ["**一。**", "。"],
+      ["**二。**", "。"],
+      ["次。", "。"],
+    ])
+  })
+
+  test("take the backslash of a hard line break into the sentence", () => {
+    expect(sentencesOf("最初です。\\\n次です。")).toEqual([
+      ["最初です。\\", "。"],
+      ["次です。", "。"],
+    ])
+    expect(sentencesOf("**最初です。**\\\n次です。")).toEqual([
+      ["**最初です。**\\", "。"],
+      ["次です。", "。"],
+    ])
+  })
+
   test("do not end inside brackets and quotes", () => {
     expect(sentencesOf("「はい。」と答えた。次です。")).toEqual([
       ["「はい。」と答えた。", "。"],

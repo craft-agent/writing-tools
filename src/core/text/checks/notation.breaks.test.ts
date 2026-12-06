@@ -82,6 +82,12 @@ describe("sentence_break as a convention", () => {
     expect(breaks("初めです。次です。\n２．\n３．", { sentence_break: "line" })).toEqual([["sentence_break", "。次"]])
   })
 
+  test("counts the emphasis and the hard-break backslash that close a sentence with it", () => {
+    expect(breaks("**最初です。**\n次です。", { sentence_break: "inline" })).toEqual([["sentence_break", "。**"]])
+    expect(breaks("**最初です。**次です。", { sentence_break: "line" })).toEqual([["sentence_break", "。**次"]])
+    expect(breaks("最初です。\\\n次です。", { sentence_break: "inline" })).toEqual([["sentence_break", "。\\"]])
+  })
+
   test("reads CRLF line breaks, and an inline pair inside a GitHub alert", () => {
     expect(hits("一文目です。\r\n二文目です。", { sentence_break: "inline" })).toEqual([["sentence_break", "。"]])
     expect(hits("> [!NOTE]\n> 一文目です。二文目です。", { sentence_break: "line" })).toEqual([
