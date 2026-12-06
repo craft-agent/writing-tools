@@ -7,7 +7,7 @@ export type ConventionSpec = { values: readonly [string, ...string[]]; decides: 
 export const DOCUMENT_VALUE = "document"
 
 /**
- * The ten conventions, in the order the settings list them. Each is a `text`
+ * The eleven conventions, in the order the settings list them. Each is a `text`
  * setting and an argument of the same name; the package's options are built
  * from this table, so the settings, the arguments and the report agree.
  */
@@ -51,6 +51,11 @@ export const CONVENTIONS = {
   counter_ka: {
     values: [DOCUMENT_VALUE, "hiragana", "small_ke", "katakana"],
     decides: "か, ヶ or カ in counters such as 3か月",
+  },
+  sentence_break: {
+    values: [DOCUMENT_VALUE, "line", "inline"],
+    decides:
+      "line breaks between sentences of a paragraph: one sentence per line (`line`) or continuing on the same line (`inline`)",
   },
 } as const satisfies Record<string, ConventionSpec>
 

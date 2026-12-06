@@ -58,7 +58,7 @@ describe("a convention rule that is off", () => {
   test("is neither checked nor settled, while the others still are", () => {
     const result = run(MIXED, { exclude_rules: ["latin_spacing"] })
     expect(result.findings).toEqual([])
-    expect(result.settled).toEqual({ alnum_width: "halfwidth", punctuation: "ten_maru" })
+    expect(result.settled).toEqual({ alnum_width: "halfwidth", punctuation: "ten_maru", sentence_break: "line" })
     expect(run(MIXED).settled).toMatchObject({ latin_spacing: "spaced" })
   })
 
@@ -73,6 +73,7 @@ describe("what the check settles", () => {
       latin_spacing: "spaced",
       alnum_width: "halfwidth",
       punctuation: "ten_maru",
+      sentence_break: "line",
     })
     expect(run("あ").settled).toBeUndefined()
   })
@@ -80,6 +81,7 @@ describe("what the check settles", () => {
   test("leaves out a convention that was given a value", () => {
     expect(run(MIXED, { latin_spacing: "spaced" }, { punctuation: "ten_maru" }).settled).toEqual({
       alnum_width: "halfwidth",
+      sentence_break: "line",
     })
   })
 })

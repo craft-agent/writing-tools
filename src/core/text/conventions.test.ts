@@ -4,8 +4,8 @@ import { CONVENTION_NAMES, CONVENTIONS, resolveConventions, withSettled, type Re
 const UNSET: ResolvedConvention = { value: null, source: "unset" }
 
 describe("the conventions table", () => {
-  test("holds the ten conventions, each with `document` first", () => {
-    expect(CONVENTION_NAMES).toHaveLength(10)
+  test("holds the eleven conventions, each with `document` first", () => {
+    expect(CONVENTION_NAMES).toHaveLength(11)
     for (const name of CONVENTION_NAMES) {
       expect(CONVENTIONS[name].values[0]).toBe("document")
       expect(new Set(CONVENTIONS[name].values).size).toBe(CONVENTIONS[name].values.length)

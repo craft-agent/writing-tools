@@ -670,7 +670,7 @@ and every entry point checks them the same way.
 
 | Check         | Reports                                                                                                                                  |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `notation`    | typography and spelling: spacing, widths, punctuation, quotation marks, ranges, long vowels, counters                                    |
+| `notation`    | typography and spelling: spacing, widths, punctuation, quotation marks, ranges, long vowels, counters, sentence line breaks              |
 | `expression`  | stock phrasing, translationese, monotonous rhythm and endings, repeated openings and words, formatting density, wording and register mix |
 | `readability` | long sentences, runs of kanji, short clauses in a row, chained の, double negatives, lists buried in a sentence                          |
 | `outline`     | an inventory: the headings with their levels and section sizes, and the share of bold, list and heading lines                            |
@@ -769,6 +769,15 @@ changed, and endings moved against `stance`.
 - **A sentence may span lines.** A paragraph's soft line breaks do not end a
   sentence; a blank line, a heading, a list item or a table row does. Text
   wrapped at a fixed width then reads as the sentences it holds.
+  `sentence_break` reads each pair of consecutive sentences of a body-text
+  paragraph that both end in a terminator (`line` when a line break lies
+  between them, `inline` when the second starts on the same line). What
+  follows a sentence without ending in a terminator is not one: an image, a
+  link or a `label: value` line on the next line draws nothing. Neither does
+  the second mark of `！？`, nor the `．` after a digit, as in `１．` and `２．０`.
+  The rule leaves out the paragraph's last sentence since both styles end a
+  paragraph the same way, and skips any paragraph where a sentence wraps
+  across a line break on its own.
 - **Word lists and patterns are data**, kept beside the code as the package's
   own. One taken from elsewhere is attributed in the same change that adds it.
 
@@ -777,18 +786,19 @@ changed, and endings moved against `stance`.
 Each convention is a `text` setting and an argument of the same name. Its
 value is one of those listed; any other is refused as `invalid_argument`.
 
-| Setting         | Values                                               | Decides                                                    |
-| --------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
-| `register`      | `document`, `polite`, `plain`                        | sentence endings in body text: です・ます or だ・である    |
-| `latin_spacing` | `document`, `spaced`, `unspaced`                     | a space between Japanese and a Latin word or inline code   |
-| `unit_spacing`  | `document`, `spaced`, `unspaced`                     | a space between a numeral and a Latin unit, as in `100 MB` |
-| `alnum_width`   | `document`, `halfwidth`, `fullwidth`                 | the width of Latin letters and digits                      |
-| `bracket_width` | `document`, `fullwidth`, `halfwidth`                 | the parentheses around Japanese text                       |
-| `punctuation`   | `document`, `ten_maru`, `comma_period`, `comma_maru` | 、。, ，． or ，。                                         |
-| `quotes`        | `document`, `corner`, `double`                       | 「」 or quotation marks around Japanese text               |
-| `range_mark`    | `document`, `wave_dash`, `fullwidth_tilde`, `hyphen` | 〜, ～ or a hyphen between two numbers                     |
-| `long_vowel`    | `document`, `keep`, `drop`                           | the closing ー of katakana words such as コンピューター    |
-| `counter_ka`    | `document`, `hiragana`, `small_ke`, `katakana`       | か, ヶ or カ in counters such as 3か月                     |
+| Setting          | Values                                               | Decides                                                    |
+| ---------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
+| `register`       | `document`, `polite`, `plain`                        | sentence endings in body text: です・ます or だ・である    |
+| `latin_spacing`  | `document`, `spaced`, `unspaced`                     | a space between Japanese and a Latin word or inline code   |
+| `unit_spacing`   | `document`, `spaced`, `unspaced`                     | a space between a numeral and a Latin unit, as in `100 MB` |
+| `alnum_width`    | `document`, `halfwidth`, `fullwidth`                 | the width of Latin letters and digits                      |
+| `bracket_width`  | `document`, `fullwidth`, `halfwidth`                 | the parentheses around Japanese text                       |
+| `punctuation`    | `document`, `ten_maru`, `comma_period`, `comma_maru` | 、。, ，． or ，。                                         |
+| `quotes`         | `document`, `corner`, `double`                       | 「」 or quotation marks around Japanese text               |
+| `range_mark`     | `document`, `wave_dash`, `fullwidth_tilde`, `hyphen` | 〜, ～ or a hyphen between two numbers                     |
+| `long_vowel`     | `document`, `keep`, `drop`                           | the closing ー of katakana words such as コンピューター    |
+| `counter_ka`     | `document`, `hiragana`, `small_ke`, `katakana`       | か, ヶ or カ in counters such as 3か月                     |
+| `sentence_break` | `document`, `line`, `inline`                         | a line break or none between sentences of a paragraph      |
 
 - **`document`, the default, reports a mix.** Where the text uses two values
   of one convention, each use of the less common one is a `warn` finding that
