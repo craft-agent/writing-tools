@@ -10,7 +10,8 @@ const RHYTHM_RULES = ["choppy_sentences", "ending_repetition"]
 const TEXT = [
   "# 作業の手順",
   "",
-  "3〜5日で「確認」します。サーバーを使います。",
+  "3〜5日で「確認」します。",
+  "サーバーを使います。",
   "6～7日の“停止”を、ユーザーに伝えます。",
   "メモリーを3か月ごとに見ます。ブラウザは使いません。",
   "2ヶ月後に停止する。",
@@ -20,13 +21,15 @@ describe("writing_text_read with the convention rules of both checks", () => {
   test("reports each minority with its reference, and the conventions the text settled", async () => {
     const report = await invoke(writingTextRead, { method: "inspect", text: TEXT, exclude_rules: RHYTHM_RULES }, CTX)
     expect(report.findings.map(({ rule, line, column, reference }) => [rule, line, column, reference])).toEqual([
-      ["range_mark", 4, 2, "notation.md#range_mark"],
-      ["quotes", 4, 6, "notation.md#quotes"],
-      ["long_vowel", 5, 16, "notation.md#long_vowel"],
-      ["counter_ka", 6, 2, "notation.md#counter_ka"],
-      ["register", 6, 9, "expression.md#register"],
+      ["range_mark", 5, 2, "notation.md#range_mark"],
+      ["quotes", 5, 6, "notation.md#quotes"],
+      ["sentence_break", 6, 15, "notation.md#sentence_break"],
+      ["long_vowel", 6, 16, "notation.md#long_vowel"],
+      ["counter_ka", 7, 2, "notation.md#counter_ka"],
+      ["register", 7, 9, "expression.md#register"],
     ])
     expect(report.findings.map(({ check, severity }) => [check, severity])).toEqual([
+      ["notation", "warn"],
       ["notation", "warn"],
       ["notation", "warn"],
       ["notation", "warn"],
@@ -36,6 +39,7 @@ describe("writing_text_read with the convention rules of both checks", () => {
     expect(report.findings.map(({ reason }) => reason)).toEqual([
       "fullwidth_tilde here; the text mostly uses wave_dash (1 to 1)",
       "double here; the text mostly uses corner (1 to 1)",
+      "inline here; the text mostly uses line (4 to 1)",
       'drop here; the text mostly uses keep (3 to 1); the other form is "ブラウザー"',
       "small_ke here; the text mostly uses hiragana (1 to 1)",
       "plain here; the text mostly uses polite (5 to 1)",
@@ -44,8 +48,9 @@ describe("writing_text_read with the convention rules of both checks", () => {
     expect(report.conventions.range_mark).toEqual({ value: "wave_dash", source: "document" })
     expect(report.conventions.long_vowel).toEqual({ value: "keep", source: "document" })
     expect(report.conventions.counter_ka).toEqual({ value: "hiragana", source: "document" })
+    expect(report.conventions.sentence_break).toEqual({ value: "line", source: "document" })
     expect(report.conventions.register).toEqual({ value: "polite", source: "document" })
-    expect(report.counts.by_check.notation).toEqual({ critical: 0, warn: 4, info: 0 })
+    expect(report.counts.by_check.notation).toEqual({ critical: 0, warn: 5, info: 0 })
     expect(report.counts.by_check.expression).toEqual({ critical: 0, warn: 1, info: 0 })
   })
 

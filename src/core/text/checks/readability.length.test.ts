@@ -40,6 +40,16 @@ describe("long_sentence", () => {
     expect(find(`${"あ".repeat(50)}\n${"あ".repeat(39)}。`)).toEqual([])
   })
 
+  test("counts the markers of a GitHub alert as nothing, as it counts indentation", () => {
+    const wrapped = (first: number, second: number) =>
+      `> [!NOTE]\n> ${"あ".repeat(first)}\n> ${"あ".repeat(second - 1)}。`
+    expect(find(wrapped(50, 40))).toEqual([])
+    expect(find(wrapped(50, 41))).toHaveLength(1)
+    expect(why(wrapped(50, 41))).toEqual([
+      "91 characters, past 90; a sentence that holds two points may read better as two",
+    ])
+  })
+
   test("counts an inline code span or a URL as one character, however long", () => {
     expect(find(`${"あ".repeat(80)}\`${"x".repeat(200)}\`。`)).toEqual([])
     expect(find(`${"あ".repeat(80)}https://example.com/${"a".repeat(200)} です。`)).toEqual([])

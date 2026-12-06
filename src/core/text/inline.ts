@@ -3,7 +3,7 @@ import { MASK_CHAR, type Mask, type MaskKind } from "./model"
 /** What scanning a line passes to the next: the offset where an HTML comment still open began. */
 export type InlineState = { commentStart: number | null }
 
-type Span = { start: number; end: number }
+type Span = { start: number; end: number; kind?: MaskKind }
 
 const COMMENT_OPEN = "<!--"
 const COMMENT_CLOSE = "-->"
@@ -16,12 +16,17 @@ const HTML_TAG_OPEN = /<\/?[A-Za-z]/y
 const BACKTICK_RUN = /`+/g
 const NOT_LINE_BREAK = /[^\r\n]/g
 
-/** Replaces every UTF-16 unit of the spans with the mask character, keeping line breaks. The spans are sorted and never overlap. */
+/**
+ * Replaces every UTF-16 unit of the spans with the mask character, keeping
+ * line breaks. An `alert` span is block structure, as indentation is, and
+ * becomes spaces instead. The spans are sorted and never overlap.
+ */
 export function maskSpans(text: string, spans: readonly Span[]): string {
   const parts: string[] = []
   let at = 0
-  for (const { start, end } of spans) {
-    parts.push(text.slice(at, start), text.slice(start, end).replace(NOT_LINE_BREAK, MASK_CHAR))
+  for (const { start, end, kind } of spans) {
+    const fill = kind === "alert" ? " " : MASK_CHAR
+    parts.push(text.slice(at, start), text.slice(start, end).replace(NOT_LINE_BREAK, fill))
     at = end
   }
   parts.push(text.slice(at))

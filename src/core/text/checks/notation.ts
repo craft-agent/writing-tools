@@ -1,6 +1,8 @@
 import type { ConventionName } from "../conventions"
+import type { TextDocument } from "../model"
 import type { CheckContext, CheckResult, CheckSpec, RawFinding, RuleSpec } from "../rules"
 import { mergeResults } from "../rules"
+import { findSentenceBreak } from "./breaks"
 import { judgeConvention, type Occurrence } from "./convention"
 import { findCounterKa } from "./counters"
 import { readableLines, type LineView } from "./lines"
@@ -25,7 +27,7 @@ function warn(id: string): RuleSpec {
 /** A convention rule: where it finds the uses of the convention's values, and how they are judged. */
 type ConventionRule = {
   name: ConventionName
-  find(lines: readonly LineView[]): Occurrence[]
+  find(lines: readonly LineView[], doc: TextDocument): Occurrence[]
   judge?(ctx: CheckContext, occurrences: readonly Occurrence[]): CheckResult
 }
 
@@ -39,6 +41,7 @@ const CONVENTION_RULES: readonly ConventionRule[] = [
   { name: "range_mark", find: findRangeMark },
   { name: "long_vowel", find: findLongVowel, judge: judgeLongVowel },
   { name: "counter_ka", find: findCounterKa },
+  { name: "sentence_break", find: (_lines, doc) => findSentenceBreak(doc) },
 ]
 
 /** A fault rule: where it finds the text it reports. */
@@ -69,7 +72,7 @@ export const notationCheck: CheckSpec = {
   run(ctx) {
     const lines = readableLines(ctx.doc)
     const conventions = CONVENTION_RULES.filter(({ name }) => ctx.enabled(name)).map(({ name, find, judge }) =>
-      judge === undefined ? judgeConvention(ctx, name, find(lines)) : judge(ctx, find(lines)),
+      judge === undefined ? judgeConvention(ctx, name, find(lines, ctx.doc)) : judge(ctx, find(lines, ctx.doc)),
     )
     const faults = FAULT_RULES.filter(({ id }) => ctx.enabled(id)).map(({ find }) => ({ findings: find(lines) }))
     return mergeResults([...conventions, ...faults])

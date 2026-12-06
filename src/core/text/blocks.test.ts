@@ -101,6 +101,16 @@ describe("line kinds", () => {
     expect(kinds("***\n___\n- - -\n  ---  ")).toEqual(["excluded", "excluded", "excluded", "excluded"])
   })
 
+  test("keep a setext heading and a table header whole when a full-width space opens the line", () => {
+    expect(contents("　上限30\n===")[0]).toBe("　上限30")
+    expect(contents("  見出し  \n---")[0]).toBe("見出し")
+    expect(contents("　名前 | 値\n--- | ---\nA | 1")[0]).toBe("　名前 | 値")
+    expect(contents("> [!NOTE]\n> 　上限30\n> ===")[1]).toBe("　上限30")
+    expect(contents("> [!NOTE]\n> 　名前 | 値\n> --- | ---")[1]).toBe("　名前 | 値")
+    const [blank] = readDocument("   \u3000\n===").lines
+    expect([blank.kind, blank.contentStart, blank.contentEnd]).toEqual(["heading", 3, 3])
+  })
+
   test("skip the markers of list items and count a task box in the content start", () => {
     expect(contents("- 項目\n* [ ] 未了\n+ [x] 済み\n1. 番号\n10) 括弧\n-\n- [ ]")).toEqual([
       "項目",
@@ -148,6 +158,78 @@ describe("line kinds", () => {
       "次",
     ])
     expect(kinds("> 引用\n# 見出し\n- 項目")).toEqual(["quote", "heading", "list"])
+  })
+
+  test("read the lines inside a GitHub alert block and keep a nested `>` as a quotation", () => {
+    for (const tag of ["NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION", "warning"]) {
+      expect(kinds(`> [!${tag}]\n> 本文`), tag).toEqual(["excluded", "prose"])
+    }
+    const alert = [
+      "> [!IMPORTANT]",
+      "> 本文",
+      ">",
+      "> - 項目",
+      "> > 引用",
+      "> ```sh",
+      "> echo 1",
+      "> ```",
+      "> | a | b |",
+      "> | --- | --- |",
+      "> | 1 | 2 |",
+      "> ## 見出し",
+      "外側の本文",
+    ].join("\n")
+    expect(kinds(alert)).toEqual([
+      "excluded",
+      "prose",
+      "excluded",
+      "list",
+      "quote",
+      "excluded",
+      "excluded",
+      "excluded",
+      "table",
+      "excluded",
+      "table",
+      "heading",
+      "prose",
+    ])
+    expect(kinds("> [!WARNING] 同じ行\n> 続き")).toEqual(["quote", "quote"])
+    expect(kinds("> 引用\n> [!WARNING]\n> 続き")).toEqual(["quote", "quote", "quote"])
+  })
+
+  test("open a GitHub alert only on the first line of a quotation outside a list item", () => {
+    expect(kinds("> 引用です。\n>\n> [!WARNING]\n> 続き")).toEqual(["quote", "excluded", "quote", "quote"])
+    expect(kinds("> `API`\n> [!NOTE]\n> 続き")).toEqual(["excluded", "quote", "quote"])
+    expect(kinds("> 引用\n続き\n> [!NOTE]\n> 本文")).toEqual(["quote", "quote", "quote", "quote"])
+    expect(kinds("> 引用\n\n> [!NOTE]\n> 本文")).toEqual(["quote", "excluded", "excluded", "prose"])
+    expect(kinds("> 引用\n# 見出し\n> [!NOTE]\n> 本文")).toEqual(["quote", "heading", "excluded", "prose"])
+    const inList = "- 項目\n  > [!NOTE]\n  > 注記\n\n    残り30件"
+    expect(kinds(inList)).toEqual(["list", "quote", "quote", "excluded", "list"])
+    expect(masksOf(inList)).toEqual([])
+    expect(kinds("- 項目\n> [!NOTE]\n> 本文")).toEqual(["list", "excluded", "prose"])
+    expect(kinds(">     [!NOTE]\n> 続き")).toEqual(["quote", "quote"])
+    expect(kinds(">    [!NOTE]\n> 本文")).toEqual(["excluded", "prose"])
+    expect(kinds("> 引用\n<!-- 区切り -->\n> [!NOTE]\n> 本文")).toEqual(["quote", "excluded", "excluded", "prose"])
+    expect(kinds("> <!-- hidden\n> -->\n> [!NOTE]\n> 本文")).toEqual(["excluded", "excluded", "quote", "quote"])
+    expect(kinds("<!-- hidden\n> -->\n> [!NOTE]\n> 本文")).toEqual(["excluded", "excluded", "excluded", "prose"])
+  })
+
+  test("end a fence or a comment a GitHub alert leaves open at the alert's last line", () => {
+    const fenced = "> [!NOTE]\n> ~~~\n> hidden\n外側の本文"
+    expect(kinds(fenced)).toEqual(["excluded", "excluded", "excluded", "prose"])
+    expect(masksOf(fenced)).toEqual([
+      ["alert", "> [!NOTE]"],
+      ["alert", "> "],
+      ["code_block", "~~~\n> hidden"],
+    ])
+    const commented = "> [!NOTE]\n> <!-- hidden\n> still hidden\n外側の本文"
+    expect(kinds(commented)).toEqual(["excluded", "excluded", "excluded", "prose"])
+    expect(masksOf(commented)).toEqual([
+      ["alert", "> [!NOTE]"],
+      ["alert", "> "],
+      ["comment", "<!-- hidden\n> still hidden"],
+    ])
   })
 
   test("take a table with its delimiter row excluded and its rows after it", () => {
@@ -217,6 +299,13 @@ describe("blocks", () => {
     expect(blockLines("> 一\n> 二\n>\n> 三")).toEqual([
       ["quote", [1, 2]],
       ["quote", [4]],
+    ])
+  })
+
+  test("keep a GitHub alert's prose apart from prose right after it", () => {
+    expect(blockLines("> [!NOTE]\n> 一\n> 二\n三")).toEqual([
+      ["prose", [2, 3]],
+      ["prose", [4]],
     ])
   })
 

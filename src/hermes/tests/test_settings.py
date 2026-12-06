@@ -70,6 +70,7 @@ class OptionFlagsTest(unittest.TestCase):
             "range_mark",
             "long_vowel",
             "counter_ka",
+            "sentence_break",
         )
         thresholds = {
             "sentence_length": (20, 400),

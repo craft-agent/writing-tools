@@ -107,6 +107,14 @@ describe("the revision check, markers", () => {
     expect((await revise("必ず確認す\nべきです。", "必ず確認すべき\nです。")).findings).toEqual([])
   })
 
+  test("reads a marker wrapped over the lines of a GitHub alert", async () => {
+    const report = await revise("> [!NOTE]\n> 確認しなけ\n> ればなりません。", "> [!NOTE]\n> 確認します。")
+    expect(reasons(report)).toEqual([
+      ["obligation_changed", '"なければなりません" (obligation) was dropped from this sentence'],
+    ])
+    expect(report.findings[0]).toMatchObject({ line: 2, original_line: 2, original_column: 6 })
+  })
+
   test("never reads a word that only contains a marker", async () => {
     const report = await revise("必要な機能をはずす。", "機能をはずす。\n\nまたは、絶対値を使う。")
     expect(report.findings).toEqual([])

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { locate, readDocument } from "./document"
-import { MASK_CHAR } from "./model"
+import { MASK_CHAR, type MaskKind } from "./model"
 
 const MIXED = [
   "---",
@@ -17,6 +17,10 @@ const MIXED = [
   "```",
   "",
   "- 項目 ![画像](a.png)",
+  "",
+  "> [!WARNING]",
+  "> 注意 `code` <!-- 注",
+  "> 釈 --> 本文。",
   "",
   "[ref]: https://example.com",
 ].join("\n")
@@ -37,15 +41,19 @@ describe("the masked text", () => {
     }
   })
 
-  test("replaces exactly the masked units, and nothing else", () => {
+  test("replaces exactly the masked units, an alert marker with spaces, and nothing else", () => {
     const doc = readDocument(MIXED)
-    const covered = new Set<number>()
-    for (const mask of doc.masks) for (let at = mask.start; at < mask.end; at++) covered.add(at)
+    const covered = new Map<number, MaskKind>()
+    for (const mask of doc.masks) for (let at = mask.start; at < mask.end; at++) covered.set(at, mask.kind)
     for (let at = 0; at < MIXED.length; at++) {
-      const lineBreak = MIXED[at] === "\n"
-      expect(doc.masked[at] === MASK_CHAR).toBe(covered.has(at) && !lineBreak)
-      if (!covered.has(at) || lineBreak) expect(doc.masked[at]).toBe(MIXED[at])
+      const kind = covered.get(at)
+      if (kind === undefined || MIXED[at] === "\n") expect(doc.masked[at]).toBe(MIXED[at])
+      else expect(doc.masked[at]).toBe(kind === "alert" ? " " : MASK_CHAR)
     }
+  })
+
+  test("shows a GitHub alert's markers as spaces, as it shows indentation", () => {
+    expect(readDocument("> [!NOTE]\n> 本文").masked).toBe(`${" ".repeat(9)}\n  本文`)
   })
 
   test("masks both units of a character outside the BMP", () => {

@@ -99,18 +99,19 @@ Each convention is a setting, with its flag and variable named as above
 `document`: only a text that mixes two values draws a finding. Any other value
 is the one the text is held to.
 
-| Setting         | Values                                               | Decides                                                  |
-| --------------- | ---------------------------------------------------- | -------------------------------------------------------- |
-| `register`      | `document`, `polite`, `plain`                        | sentence endings: です・ます or だ・である               |
-| `latin_spacing` | `document`, `spaced`, `unspaced`                     | a space between Japanese and a Latin word or inline code |
-| `unit_spacing`  | `document`, `spaced`, `unspaced`                     | a space between a numeral and a Latin unit (`100 MB`)    |
-| `alnum_width`   | `document`, `halfwidth`, `fullwidth`                 | the width of Latin letters and digits                    |
-| `bracket_width` | `document`, `fullwidth`, `halfwidth`                 | the parentheses around Japanese text                     |
-| `punctuation`   | `document`, `ten_maru`, `comma_period`, `comma_maru` | 、。, ，． or ，。                                       |
-| `quotes`        | `document`, `corner`, `double`                       | 「」 or quotation marks around Japanese text             |
-| `range_mark`    | `document`, `wave_dash`, `fullwidth_tilde`, `hyphen` | 〜, ～ or a hyphen between two numbers                   |
-| `long_vowel`    | `document`, `keep`, `drop`                           | the closing ー of katakana words such as コンピューター  |
-| `counter_ka`    | `document`, `hiragana`, `small_ke`, `katakana`       | か, ヶ or カ in counters such as 3か月                   |
+| Setting          | Values                                               | Decides                                                  |
+| ---------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| `register`       | `document`, `polite`, `plain`                        | sentence endings: です・ます or だ・である               |
+| `latin_spacing`  | `document`, `spaced`, `unspaced`                     | a space between Japanese and a Latin word or inline code |
+| `unit_spacing`   | `document`, `spaced`, `unspaced`                     | a space between a numeral and a Latin unit (`100 MB`)    |
+| `alnum_width`    | `document`, `halfwidth`, `fullwidth`                 | the width of Latin letters and digits                    |
+| `bracket_width`  | `document`, `fullwidth`, `halfwidth`                 | the parentheses around Japanese text                     |
+| `punctuation`    | `document`, `ten_maru`, `comma_period`, `comma_maru` | 、。, ，． or ，。                                       |
+| `quotes`         | `document`, `corner`, `double`                       | 「」 or quotation marks around Japanese text             |
+| `range_mark`     | `document`, `wave_dash`, `fullwidth_tilde`, `hyphen` | 〜, ～ or a hyphen between two numbers                   |
+| `long_vowel`     | `document`, `keep`, `drop`                           | the closing ー of katakana words such as コンピューター  |
+| `counter_ka`     | `document`, `hiragana`, `small_ke`, `katakana`       | か, ヶ or カ in counters such as 3か月                   |
+| `sentence_break` | `document`, `line`, `inline`                         | a line break or none between sentences of a paragraph    |
 
 For example, a team that writes polite, spaced technical Japanese sets, in
 OpenCode:

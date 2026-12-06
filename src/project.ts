@@ -1,6 +1,6 @@
 import { CONVENTION_NAMES, CONVENTIONS, type OptionSpec } from "./core"
 
-/** The ten conventions as `text` settings, each limited to its values; the table is the core's, so the settings and the arguments agree. */
+/** The eleven conventions as `text` settings, each limited to its values; the table is the core's, so the settings and the arguments agree. */
 const CONVENTION_OPTIONS: Record<string, OptionSpec> = Object.fromEntries(
   CONVENTION_NAMES.map((name) => [name, { type: "text", values: CONVENTIONS[name].values }]),
 )

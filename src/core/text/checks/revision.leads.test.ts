@@ -17,6 +17,7 @@ describe("leadOf", () => {
     expect(leadWord("そのため、遅れました。")).toBe("そのため")
     expect(leadWord("ただし、遅れました。")).toBe("ただし")
     expect(leadWord("または、遅れました。")).toBe("または")
+    expect(leadWord("> [!NOTE]\n> しかし、遅れました。")).toBe("しかし")
   })
 
   test("reads また, but not as the start of または or of a word", () => {
@@ -120,6 +121,12 @@ describe("the revision check, leads", () => {
   test("reads a demonstrative the same way", async () => {
     const report = await revise("この方法は安全です。", "その方法は安全です。")
     expect(reasons(report)).toEqual([["lead_changed", 'The leading "この" was changed to "その"']])
+  })
+
+  test("reads the lead of a sentence that opens a line of a GitHub alert", async () => {
+    const report = await revise("> [!NOTE]\n> しかし、ログを確認します。", "> [!NOTE]\n> また、ログを確認します。")
+    expect(reasons(report)).toEqual([["lead_changed", 'The leading "しかし" was changed to "また"']])
+    expect(report.findings[0]).toMatchObject({ line: 2, column: 3, original_line: 2, original_column: 3 })
   })
 
   test("finds nothing when the lead is the same, though the sentence changed", async () => {
