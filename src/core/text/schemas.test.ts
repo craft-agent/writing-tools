@@ -67,5 +67,8 @@ describe("the input schema", () => {
     for (const [name, schema] of Object.entries(shape)) {
       expect(schema.description, name).toBeTruthy()
     }
+    expect(shape.stance.description).toContain("`inspect`")
+    expect(shape.stance.description).toContain("`compare`")
+    expect(shape.stance.description).not.toStartWith("Method `inspect`:")
   })
 })

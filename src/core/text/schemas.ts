@@ -87,7 +87,7 @@ export const textReadInput = z.object({
     .enum(STANCES)
     .optional()
     .describe(
-      "Method `inspect`: what the sentence endings are meant to be, a recommendation (`advice`), a requirement (`rule`) or a description (`explanation`); unset by default. Given, an ending that contradicts it is reported.",
+      "What the sentence endings are meant to be, a recommendation (`advice`), a requirement (`rule`) or a description (`explanation`); unset by default. Given, `inspect` reports an ending that contradicts it, and `compare` reports an ending the revision moved against it.",
     ),
   ...conventionArguments,
   rules: z
