@@ -5,7 +5,7 @@
 
 ## 共通ルール
 
-- **対象外**: コードブロック、インラインコード、URL、リンク先、HTML コメント、フロントマター、引用ブロックは全ルールで除外されます。
+- **対象外**: コードブロック、インラインコード、URL、リンク先、HTML コメント、フロントマター、引用ブロック（`> [!WARNING]` 等の GitHub 注意喚起ブロックを除く）は全ルールで除外されます。
 - **既定オフのルール**: 文脈や好みの領域に踏み込む5ルール（`vague_buzzword`、`metaphor_verb`、`contrast_overuse`、`emoji`、`inanimate_subject`）は既定オフで、`rules` に明示したときだけ動きます。
 - **形態素解析が必要なルール**: `repeated_lead`、`lexical_repetition`、`inanimate_subject` はエンジンが必要です（未導入・失敗時は `not_run`）。
 
