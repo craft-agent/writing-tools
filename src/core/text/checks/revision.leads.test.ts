@@ -129,6 +129,11 @@ describe("the revision check, leads", () => {
     expect(report.findings[0]).toMatchObject({ line: 2, column: 3, original_line: 2, original_column: 3 })
   })
 
+  test("reads the lead of a sentence after a bold sentence", async () => {
+    const report = await revise("**結論です。**しかし、例外があります。", "**結論です。**また、例外があります。")
+    expect(reasons(report)).toEqual([["lead_changed", 'The leading "しかし" was changed to "また"']])
+  })
+
   test("finds nothing when the lead is the same, though the sentence changed", async () => {
     const report = await revise("しかし、ログを確認します。", "しかし、ログを必ず確認します。")
     expect(report.findings.map(({ rule }) => rule)).toEqual(["emphasis_changed"])

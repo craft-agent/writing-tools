@@ -38,7 +38,7 @@ export function readDocument(text: string): TextDocument {
   const { lines, masks, itemStarts } = classifyLines(text, splitLines(text))
   const masked = maskSpans(text, masks)
   const blocks = buildBlocks(lines, itemStarts)
-  return { text, masked, masks, lines, blocks, sentences: splitSentences(masked, lines, blocks) }
+  return { text, masked, masks, lines, blocks, sentences: splitSentences(text, masked, lines, blocks) }
 }
 
 /** The 1-based line of an offset and its 1-based column, counted in code points from the line's start. */

@@ -50,7 +50,7 @@ export type Terminator = (typeof TERMINATORS)[number]
 
 /** One sentence of a block. */
 export type Sentence = {
-  /** Offsets into the text; `end` is after the terminator and the closing brackets and quotes that follow it. */
+  /** Offsets into the text; `end` is after the terminator and what follows it in the sentence: closing brackets and quotes, delimiters that close an emphasis opened earlier in the block, and a hard line break's backslash. */
   start: number
   end: number
   /** The kind of the block the sentence belongs to. */
