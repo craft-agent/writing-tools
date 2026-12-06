@@ -59,6 +59,10 @@ describe("stance_ending", () => {
     expect(find("早めに確認しましょう。", "explanation")).toEqual([])
   })
 
+  test("spares a request that ends in a run of marks, which is one sentence", () => {
+    expect(find("設定は三か所です。ぜひお試しください！！", "explanation")).toEqual([])
+  })
+
   test("takes the last sentence that ends in a terminator as the last counted, whatever follows it", () => {
     expect(find("詳細は付録を見てください。結果は三件でした", "explanation")).toEqual([])
   })

@@ -1,6 +1,7 @@
 import type { Sentence, TextDocument } from "../model"
 import { DIGIT } from "./chars"
 import type { Occurrence } from "./convention"
+import { runStart } from "./register"
 
 const LINE_BREAK = /[\r\n]/
 const IS_DIGIT = new RegExp(DIGIT)
@@ -54,7 +55,7 @@ function joinNumbers(doc: TextDocument, sentences: readonly Sentence[]): Read[] 
  * the next sentence starts on the same line (spanning from the terminator
  * through the first character of the next sentence). What follows a sentence
  * without ending in a terminator (an image, a link or a label on the next
- * line) is not one, nor is a terminator alone (the second mark of `！？`), and
+ * line) is not one, nor are terminators alone (as after a space), and
  * a ． after a digit ends none. A paragraph's last sentence fits both styles
  * and is not counted, and a paragraph where any sentence wraps across a line
  * break on its own is skipped.
@@ -75,7 +76,7 @@ export function findSentenceBreak(doc: TextDocument): Occurrence[] {
     for (let index = 0; index < sentences.length - 1; index++) {
       const current = sentences[index]
       const next = sentences[index + 1]
-      if (current.mark < 0 || next.mark <= next.start) continue
+      if (current.mark < 0 || runStart(doc.masked, next.mark) <= next.start) continue
       if (LINE_BREAK.test(doc.text.slice(current.end, next.start))) {
         occurrences.push({ value: "line", start: current.mark, end: current.end })
       } else {

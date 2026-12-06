@@ -1,4 +1,4 @@
-import { MASK_CHAR, TERMINATORS, type Block, type Line, type Sentence, type Terminator } from "./model"
+import { MASK_CHAR, RUN_MARKS, TERMINATORS, type Block, type Line, type Sentence, type Terminator } from "./model"
 
 /** The characters whose runs open and close emphasis. */
 const EMPHASIS_DELIMITERS = new Set([..."*_~"])
@@ -31,12 +31,20 @@ function readRun(masked: string, at: number, stop: number): { key: string; end: 
   return { key: masked.slice(at, end), end }
 }
 
+/** The end of the run of marks that starts at `at`: the index after its last mark, within the line. */
+function runEnd(masked: string, at: number, stop: number): number {
+  let end = at + 1
+  while (end < stop && RUN_MARKS.has(masked[end])) end++
+  return end
+}
+
 /**
  * The sentences of one block, read from the masked text; a terminator inside
- * brackets does not end one. A terminator ends its sentence together with the
- * closing brackets and quotes, the emphasis delimiters that close an emphasis
- * opened earlier in the block, and the backslash of a hard line break, right
- * after it.
+ * brackets does not end one. A run of `！？!?` ends a sentence when any mark in
+ * it would end one, and then ends it at its last mark. A terminator ends its
+ * sentence together with the closing brackets and quotes, the emphasis
+ * delimiters that close an emphasis opened earlier in the block, and the
+ * backslash of a hard line break, right after it.
  */
 function sentencesOf(block: Block, text: string, masked: string, lines: readonly Line[]): Sentence[] {
   const found: Sentence[] = []
@@ -60,8 +68,16 @@ function sentencesOf(block: Block, text: string, masked: string, lines: readonly
         at = end - 1
       } else if (OPENING_BRACKETS.has(char)) depth++
       else if (CLOSING_BRACKETS.has(char)) depth = Math.max(0, depth - 1)
-      else if (depth === 0 && isTerminator(char) && endsSentence(masked, at, line.contentEnd)) {
-        let end = at + 1
+      else if (depth === 0 && isTerminator(char)) {
+        const marks = RUN_MARKS.has(char) ? runEnd(masked, at, line.contentEnd) : at + 1
+        let ends = false
+        for (let mark = at; mark < marks; mark++) ends ||= endsSentence(masked, mark, line.contentEnd)
+        if (!ends) {
+          last = marks
+          at = marks - 1
+          continue
+        }
+        let end = marks
         while (end < line.contentEnd) {
           if (TRAILING_CLOSERS.has(masked[end])) {
             end++
@@ -76,7 +92,7 @@ function sentencesOf(block: Block, text: string, masked: string, lines: readonly
           }
         }
         if (masked[end] === BACKSLASH && end + 1 === line.contentEnd) end++
-        found.push({ start, end, kind: block.kind, terminator: char })
+        found.push({ start, end, kind: block.kind, terminator: masked[marks - 1] as Terminator })
         start = -1
         at = end - 1
       }
@@ -90,8 +106,9 @@ function sentencesOf(block: Block, text: string, masked: string, lines: readonly
  * Splits every block into sentences. A soft line break does not end one; a
  * terminator ends it, together with the closing brackets and quotes, the
  * emphasis delimiters that close an emphasis opened earlier in the block, and
- * the backslash of a hard line break, right after it. A heading is one sentence
- * and a table row has none.
+ * the backslash of a hard line break, right after it; a run of `！？!?` that
+ * ends a sentence ends it at its last mark. A heading is one sentence and a
+ * table row has none.
  */
 export function splitSentences(
   text: string,

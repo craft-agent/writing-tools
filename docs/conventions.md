@@ -767,14 +767,16 @@ changed, and endings moved against `stance`.
   after a blank `>` line of a quotation already open, the marker is text of
   that quotation.
 - **A sentence may span lines.** A paragraph's soft line breaks do not end a
-  sentence; a blank line, a heading, a list item or a table row does. Text
-  wrapped at a fixed width then reads as the sentences it holds.
+  sentence; a blank line, a heading, a list item or a table row does. A run of
+  `！`, `？`, `!` and `?` that ends a sentence ends it at its last mark, as in
+  `本当ですか！？`. Text wrapped at a fixed width then reads as the sentences it
+  holds.
   `sentence_break` reads each pair of consecutive sentences of a body-text
   paragraph that both end in a terminator (`line` when a line break lies
   between them, `inline` when the second starts on the same line). What
   follows a sentence without ending in a terminator is not one: an image, a
   link or a `label: value` line on the next line draws nothing. Neither does
-  the second mark of `！？`, nor the `．` after a digit, as in `１．` and `２．０`.
+  the `．` after a digit, as in `１．` and `２．０`.
   The rule leaves out the paragraph's last sentence since both styles end a
   paragraph the same way, and skips any paragraph where a sentence wraps
   across a line break on its own.
