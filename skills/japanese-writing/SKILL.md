@@ -76,7 +76,7 @@ thorough を求められたときに手順を黙って省きません。
    `checks` は依頼に合うものに絞り、対象で決まっている `genre`・`stance`・規約だけを引数に渡します（詳細は [inspection.md](references/inspection.md)）。
 4. **判断して直す**: 報告は `not_run` と `cut` → `conventions` → `findings`（`critical`・`warn`・`info` の順）で読みます。
    迷う指摘は `reference` が指す節を確認してから「直す・残す・聞く」を決めます。
-5. **検証して報告する**: 改稿時は `compare`（`original` 付き）で数値・名称・確信度・文末の意図せぬ変化を確認し、`inspect` を再実行します。
+5. **検証して報告する**: 改稿時は `compare`（`original` 付き。`stance` を使う文書では同じ `stance` も渡す）で数値・名称・確信度・文末の意図せぬ変化を確認し、`inspect` を再実行します。
    新たな指摘が出なくなるか同じ箇所で修正が行き来したら止め、変えた点・残した点（理由付き）・確かめられなかった点（`not_run` と目視外）を報告します。
 
 ## 参照マップ（必要なファイルだけ開く）
