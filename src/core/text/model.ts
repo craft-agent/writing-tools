@@ -48,6 +48,9 @@ export const TERMINATORS = ["。", "！", "？", "!", "?", "．"] as const
 /** A character from {@link TERMINATORS}. */
 export type Terminator = (typeof TERMINATORS)[number]
 
+/** The terminators that form a run: a run that ends a sentence ends it at its last mark, as in `本当ですか！？`. */
+export const RUN_MARKS: ReadonlySet<string> = new Set<Terminator>(["！", "？", "!", "?"])
+
 /** One sentence of a block. */
 export type Sentence = {
   /** Offsets into the text; `end` is after the terminator and what follows it in the sentence: closing brackets and quotes, delimiters that close an emphasis opened earlier in the block, and a hard line break's backslash. */

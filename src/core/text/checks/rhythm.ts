@@ -54,11 +54,11 @@ function runsBy<T>(items: readonly T[], keyOf: (item: T) => string | undefined):
   return runs
 }
 
-/** A sentence with its wording before the terminator, without what trails it, and the ending of that, `""` when it has none of the list. */
+/** A sentence with its wording before the terminators, without what trails it, and the ending of that, `""` when it has none of the list. */
 type Ended = { wording: Wording; body: string; ending: string }
 
 function endedOf(wording: Wording): Ended {
-  const body = stripTrailing(wording.text.slice(0, wording.terminatorAt))
+  const body = stripTrailing(wording.text.slice(0, wording.wordingEnd))
   return { wording, body, ending: LONGEST_FIRST.find((ending) => body.endsWith(ending)) ?? "" }
 }
 

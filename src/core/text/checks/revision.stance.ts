@@ -10,8 +10,8 @@ export const STANCE_RULE = "stance_ending_moved"
 type Ending = StanceEnding & { start: number; end: number }
 
 /** The ending of a sentence of body text or a list item that ends in a terminator, or `undefined` for one that ends in no kind of ending. */
-function endingOf({ text, offsets, terminatorAt }: Wording): Ending | undefined {
-  const found = classifyStanceEnding(text.slice(0, terminatorAt))
+function endingOf({ text, offsets, terminatorAt, wordingEnd }: Wording): Ending | undefined {
+  const found = classifyStanceEnding(text.slice(0, wordingEnd))
   return found === undefined ? undefined : { ...found, start: offsets[found.index], end: offsets[terminatorAt] + 1 }
 }
 

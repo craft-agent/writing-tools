@@ -48,6 +48,10 @@ describe("stance_ending", () => {
     expect(find("設定を開きます。この設定は必要です。結果は三件でした。", "explanation")).toEqual([])
   })
 
+  test("reads the wording before a run of terminators, spanning through the last mark", () => {
+    expect(find("設定を確認してください!!結果は三件でした。", "explanation")).toEqual(["てください!!"])
+  })
+
   test("spares the last counted sentence of an explanation", () => {
     expect(find("結果は三件でした。詳細は付録を見てください。", "explanation")).toEqual([])
     expect(find("結果は三件でした。詳細は付録を見てください。\n\n# 付録\n", "explanation")).toEqual([])

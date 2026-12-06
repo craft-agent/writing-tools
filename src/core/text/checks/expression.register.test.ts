@@ -34,6 +34,13 @@ describe("register held to the document", () => {
     expect(hits("確認\nする。", given)).toEqual([["register", "る。"]])
   })
 
+  test("reads the wording before a run of terminators, and spans through the last mark", () => {
+    const given = { register: "plain" }
+    expect(hits("本当ですか!?", given)).toEqual([["register", "ですか!?"]])
+    expect(hits("確認です!!", given)).toEqual([["register", "です!!"]])
+    expect(hits("確認です!`x`？", given)).toEqual([])
+  })
+
   test("reads the wording before the terminator, so a quotation inside a sentence is not its ending", () => {
     const given = { register: "polite" }
     expect(hits("彼は「確認します。」と言った。", given)).toEqual([["register", "た。"]])
