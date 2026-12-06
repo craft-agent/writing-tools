@@ -65,7 +65,7 @@ thorough を求められたときに手順を黙って省きません。
 - **quick（既定）**: 通常の依頼で使います。
   読み手・目的・構成を頭の中で整理し、依頼に合うチェックで `inspect` を1回以上呼んで引っかかりを直します。
 - **thorough**: 「しっかり」「丁寧に」と頼まれたとき、数千字超の長文、社外公開や決裁・契約など誤りの影響が大きい文書で使います。
-  構成を書き出して全チェックで `inspect` し、改稿を `compare` と再 `inspect` で検証したうえで、6観点（読み手・意味・構成・読みやすさ・表現・表記）の採点と所見を返します（[evaluation.md](references/evaluation.md)）。
+  構成を書き出して全チェックで `inspect` し、6観点（読み手・意味・構成・読みやすさ・表現・表記）を点検します。推敲では `compare` と再 `inspect` で、原文のない新規執筆では再 `inspect` で検証して通常の3部報告を返し（[editing.md](references/editing.md)）、0〜100点の採点と所見は診断の thorough 時または採点・評価を明示依頼されたときに返します（[evaluation.md](references/evaluation.md)）。
 
 ## ワークフロー
 
@@ -84,14 +84,14 @@ thorough を求められたときに手順を黙って省きません。
 - **執筆・推敲・診断の判断ガイド**:
   - 新規執筆の原則 → [references/drafting.md](references/drafting.md)
   - 推敲・判断台帳・止めどき・報告形式 → [references/editing.md](references/editing.md)
-  - 診断の返し方・thorough 時の6観点採点と合格点 → [references/evaluation.md](references/evaluation.md)
+  - 診断の返し方・6観点での点検と採点 → [references/evaluation.md](references/evaluation.md)
   - `genre` / `stance` の選び方とジャンル別指針（技術・業務・記事・エッセイ・やさしい日本語） → [references/genres.md](references/genres.md)
   - `writing_text_read` の引数・出力仕様・目視確認項目 → [references/inspection.md](references/inspection.md)
   - 声で届ける文章（口調、言い添え、表示用と読み上げ用の分離、尺） → [references/spoken.md](references/spoken.md)
 - **定型文書（依頼が名指ししたときだけ該当1ファイルを開く）**:
   - 会議・報告: [議事録](references/doctypes/minutes.md) / [調査・業務報告書](references/doctypes/report.md) / [障害報告・ポストモーテム](references/doctypes/incident.md)
-  - 運用・提案・連絡: [手順書・社内ガイド](references/doctypes/procedure.md) / [企画書・提案書・検討メモ](references/doctypes/proposal.md) / [スライド構成案](references/doctypes/slides.md) / [メール・チャット連絡](references/doctypes/email.md)
-  - 技術・発信: [技術仕様書・設計書・ADR](references/doctypes/spec.md) / [GitHub Issue・PR 本文](references/doctypes/issue-pr.md) / [技術記事・ブログ](references/doctypes/article.md) / [SNS 投稿・個人メッセージ](references/doctypes/social.md)
+  - 運用・提案・連絡: [手順書・社内ガイド](references/doctypes/procedure.md)（導入中心の README を含む） / [企画書・提案書・検討メモ](references/doctypes/proposal.md) / [スライド構成案](references/doctypes/slides.md) / [メール・チャット連絡](references/doctypes/email.md)
+  - 技術・発信: [技術仕様書・設計書・ADR](references/doctypes/spec.md)（仕様中心の README を含む） / [GitHub Issue・PR 本文・リリースノート](references/doctypes/issue-pr.md) / [技術記事・ブログ](references/doctypes/article.md) / [SNS 投稿・個人メッセージ](references/doctypes/social.md)
   - 声: [動画ナレーション台本](references/doctypes/narration.md) / [会話の音声応答](references/doctypes/voice-reply.md)
 - **ツール指摘の判断基準（`findings[].reference` が指した節だけ開く）**:
   - [references/notation.md](references/notation.md) / [references/expression.md](references/expression.md) / [references/readability.md](references/readability.md) / [references/revision.md](references/revision.md)
