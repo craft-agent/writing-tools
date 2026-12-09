@@ -1,6 +1,6 @@
 ---
 name: japanese-writing
-description: "Use when writing, revising, diagnosing or normalizing Japanese prose: documents, GitHub issues and PR descriptions, specs, articles, reports, minutes, emails and slide outlines, and text written to be heard: video narration scripts, text read aloud by a speech engine (TTS) and spoken replies. Triggers include 読みやすくして, 自然な日本語に, 推敲して, 校正して, 診断して, AIっぽさを消して, 表記を揃えて, 表記ゆれを直して, 書き直した文を確認して, ナレーション原稿, 読み上げ用に, 話し言葉にして. Inspects the text with writing_text_read (notation, expression, readability, outline, terms), and compares a revision with its original so that numbers, names and hedges are not lost. It holds no house style: it follows the request, then the target's own conventions, and otherwise holds a text to its own consistency. Not for ordinary text conversation, translation files (i18n), Markdown formatting alone, or producing audio, subtitle timing and video editing."
+description: "Use when writing, revising, diagnosing or normalizing Japanese prose: documents, GitHub issues and PR descriptions, specs, articles, reports, minutes, emails and slide outlines, and text written to be heard: video narration scripts, text read aloud by a speech engine (TTS) and spoken replies. Triggers include 読みやすくして, 自然な日本語に, 推敲して, 校正して, 診断して, AIっぽさを消して, 表記を揃えて, 表記ゆれを直して, 書き直した文を確認して, ナレーション原稿, 読み上げ用に, 話し言葉にして, 柔らかい口調に. Inspects the text with writing_text_read (notation, expression, readability, outline, terms), and compares a revision with its original so that numbers, names and hedges are not lost. It holds no house style: it follows the request, then the target's own conventions, and otherwise holds a text to its own consistency. Not for ordinary text conversation, translation files (i18n), Markdown formatting alone, or producing audio, subtitle timing and video editing."
 metadata:
   toolset: text
 ---
@@ -53,10 +53,13 @@ metadata:
 | 依頼           | まず開くリファレンス                                                                                 | 実行ルート                                                                                                                                |
 | -------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | 書く           | [drafting.md](references/drafting.md)（必要に応じて [genres.md](references/genres.md) や下の文書型） | 読み手・目的・構成を決めて執筆 → 全体を `inspect` で検査 → 引っかかりを修正して報告                                                       |
-| 直す・推敲する | [editing.md](references/editing.md)                                                                  | 原文を通読し `inspect` → 判断して修正 → `compare`（`original` 付き）と `inspect` で検証して報告（診断だけで止めない）                     |
+| 直す・推敲する | [editing.md](references/editing.md)（口調調整は [genres.md](references/genres.md) も参照）           | 原文を通読し `inspect` → 判断して修正 → `compare`（`original` 付き）と `inspect` で検証して報告（診断だけで止めない）                     |
 | 診断する       | [evaluation.md](references/evaluation.md)                                                            | 全チェックで `inspect` → 全文を通読し所見を返す（依頼されるまで本文を書き換えない）                                                       |
 | 表記を整える   | [notation.md](references/notation.md)                                                                | `checks: ["notation"]` と対象規約で `inspect` → 表記のみ修正 → `compare` で数値・名称の変化がないか確認して報告                           |
 | 声で届ける     | [spoken.md](references/spoken.md)（用途に応じて下の文書型）                                          | 聞き手・画面の有無・口調を決めて執筆 → 表示用の本文を `inspect` で検査 → 元の原稿があれば `compare` で照合 → 読みと尺の未確認を添えて報告 |
+
+「話し言葉にして」「柔らかい口調に」と頼まれたら、耳で聞く原稿（[spoken.md](references/spoken.md)）か、読む文章の口調調整（[genres.md](references/genres.md)）かを先に確かめます。
+読む文章には、見出しや URL の除去、読みと尺の報告を持ち込みません。
 
 作業の深さは **quick（既定）** と **thorough** の2段階です。
 迷ったら quick で進め、thorough でも対応できる旨を一言添えます。
@@ -85,9 +88,9 @@ thorough を求められたときに手順を黙って省きません。
   - 新規執筆の原則 → [references/drafting.md](references/drafting.md)
   - 推敲・判断台帳・止めどき・報告形式 → [references/editing.md](references/editing.md)
   - 診断の返し方・6観点での点検と採点 → [references/evaluation.md](references/evaluation.md)
-  - `genre` / `stance` の選び方とジャンル別指針（技術・業務・記事・エッセイ・やさしい日本語） → [references/genres.md](references/genres.md)
+  - `genre` / `stance` の選び方、ジャンル別指針、読む文章の口調調整 → [references/genres.md](references/genres.md)
   - `writing_text_read` の引数・出力仕様・目視確認項目 → [references/inspection.md](references/inspection.md)
-  - 声で届ける文章（口調、言い添え、表示用と読み上げ用の分離、尺） → [references/spoken.md](references/spoken.md)
+  - 声で届ける文章（耳で聞く原稿の口調、言い添え、表示用と読み上げ用の分離、尺） → [references/spoken.md](references/spoken.md)
 - **定型文書（依頼が名指ししたときだけ該当1ファイルを開く）**:
   - 会議・報告: [議事録](references/doctypes/minutes.md) / [調査・業務報告書](references/doctypes/report.md) / [障害報告・ポストモーテム](references/doctypes/incident.md)
   - 運用・提案・連絡: [手順書・社内ガイド](references/doctypes/procedure.md)（導入中心の README を含む） / [企画書・提案書・検討メモ](references/doctypes/proposal.md) / [スライド構成案](references/doctypes/slides.md) / [メール・チャット連絡](references/doctypes/email.md)
