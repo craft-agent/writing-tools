@@ -58,7 +58,8 @@ metadata:
 | 表記を整える   | [notation.md](references/notation.md)                                                                | `checks: ["notation"]` と対象規約で `inspect` → 表記のみ修正 → `compare` で数値・名称の変化がないか確認して報告                           |
 | 声で届ける     | [spoken.md](references/spoken.md)（用途に応じて下の文書型）                                          | 聞き手・画面の有無・口調を決めて執筆 → 表示用の本文を `inspect` で検査 → 元の原稿があれば `compare` で照合 → 読みと尺の未確認を添えて報告 |
 
-※「話し言葉にして」「柔らかい口調に」と頼まれたときは、**耳で聞く音声原稿か（→ [spoken.md](references/spoken.md)）、文字で読む文章の口調調整か（→ [genres.md](references/genres.md) / [article.md](references/doctypes/article.md) / [social.md](references/doctypes/social.md)）** を先に切り分けます（読む文章に見出し・URL 除去や尺報告は持ち込みません）。
+「話し言葉にして」「柔らかい口調に」と頼まれたら、耳で聞く原稿（[spoken.md](references/spoken.md)）か、読む文章の口調調整（[genres.md](references/genres.md)）かを先に確かめます。
+読む文章には、見出しや URL の除去、読みと尺の報告を持ち込みません。
 
 作業の深さは **quick（既定）** と **thorough** の2段階です。
 迷ったら quick で進め、thorough でも対応できる旨を一言添えます。
