@@ -1,5 +1,5 @@
 name: writing-tools
-version: 0.2.0
+version: 0.2.1
 description: "Japanese writing tools for coding agents: a neutral inspector and the skill that uses it."
 manifest_version: 1
 requires_hermes: ">=0.22"
