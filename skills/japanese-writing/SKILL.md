@@ -1,6 +1,6 @@
 ---
 name: japanese-writing
-description: "Use when writing, revising, diagnosing or normalizing Japanese text: documents, READMEs, specs, commit messages, GitHub issues, PR descriptions and review comments, release notes, code comments and docstrings, UI/error messages and localization strings (i18n), articles, reports, minutes, emails, slide outlines, and text written to be heard (video narration, TTS scripts and spoken replies). Triggers include 読みやすくして, 自然な日本語に, 推敲して, 校正して, 診断して, AIっぽさを消して, 表記ゆれを直して, ナレーション原稿, 読み上げ用に, 話し言葉にして, 柔らかい口調に. Inspects drafts with writing_text_read and compares revisions with their original, holding no house style beyond the request, the target's own conventions and the text's consistency. Not for ordinary chat replies, English-only targets, Markdown formatting alone, or producing audio, subtitle timing and video editing."
+description: "Use when writing, revising, diagnosing or normalizing Japanese text: documents, READMEs, specs, commit messages, GitHub issues, PR descriptions and review comments, release notes, code comments and docstrings, UI/error messages and localization strings (i18n), articles, reports, minutes, emails, slide outlines, and text written to be heard (video narration, TTS scripts and spoken replies). Triggers include 読みやすくして, 自然な日本語に, 推敲して, 校正して, 診断して, AIっぽさを消して, 表記を揃えて, 表記ゆれを直して, 書き直した文を確認して, ナレーション原稿, 読み上げ用に, 話し言葉にして, 柔らかい口調に. Inspects drafts with writing_text_read and compares revisions with their original so that numbers, names and hedges are not lost, holding no house style beyond the request, the target's own conventions and the text's consistency. Not for ordinary chat replies, English-only targets, Markdown formatting alone, or producing audio, subtitle timing and video editing."
 metadata:
   toolset: text
 ---
@@ -47,19 +47,19 @@ metadata:
    `writing_text_read` の指摘は機械的な候補であり、1件ずつ「直す・残す（理由付き）・聞く」を判断します。
    指摘ゼロを自己目的にしません。
 5. **未検査を「問題なし」と偽らない**:
-   執筆・推敲・診断の報告や検査結果への言及で、形態素解析エンジン未導入などにより `not_run` に載ったルールや目視で確認しなかった観点を「問題なし」と偽りません。
+   形態素解析エンジン未導入などで `not_run` に載ったルールや、目視で確認しなかった観点は必ず報告します（開発作業の一部として書いたときは、`not_run` に載ったルール名を1行で伝えれば足ります）。
    エンジンのインストール（`writing-tools-cli engine install`）は利用者に任せ、自動実行しません。
 
 ## 依頼・場面別の進め方
 
-| 依頼・場面                 | まず開くリファレンス                                                                                                                                                    | 実行ルート                                                                                                                                                                     |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 開発作業の一部で書く・直す | 該当する文書型のみ（[commit.md](references/doctypes/commit.md) / [issue-pr.md](references/doctypes/issue-pr.md) / [code-copy.md](references/doctypes/code-copy.md) 等） | 対象規約に合わせて下書き → **コミット・投稿の前（ファイル編集は完了・コミット前）に** `inspect`（既存日本語の改稿は `compare` も）で検査し修正 → そのまま完了（3部報告は省略） |
-| 書く（執筆依頼）           | [drafting.md](references/drafting.md)（必要に応じて [genres.md](references/genres.md) や下の文書型）                                                                    | 読み手・目的・構成を決めて執筆 → 全体を `inspect` で検査 → 引っかかりを修正して報告                                                                                            |
-| 直す・推敲する             | [editing.md](references/editing.md)（口調調整は [genres.md](references/genres.md) も参照）                                                                              | 原文を通読し `inspect` → 判断して修正 → `compare`（`original` 付き）と `inspect` で検証して報告（診断だけで止めない）                                                          |
-| 診断する                   | [evaluation.md](references/evaluation.md)                                                                                                                               | 全チェックで `inspect` → 全文を通読し所見を返す（依頼されるまで本文を書き換えない）                                                                                            |
-| 表記を整える               | [notation.md](references/notation.md)                                                                                                                                   | `checks: ["notation"]` と対象規約で `inspect` → 表記のみ修正 → `compare` で数値・名称の変化がないか確認して報告                                                                |
-| 声で届ける                 | [spoken.md](references/spoken.md)（用途に応じて下の文書型）                                                                                                             | 聞き手・画面の有無・口調を決めて執筆 → 表示用の本文を `inspect` で検査 → 元の原稿があれば `compare` で照合 → 読みと尺の未確認を添えて報告                                      |
+| 依頼・場面                 | まず開くリファレンス                                                                                                                                                    | 実行ルート                                                                                                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 開発作業の一部で書く・直す | 該当する文書型のみ（[commit.md](references/doctypes/commit.md) / [issue-pr.md](references/doctypes/issue-pr.md) / [code-copy.md](references/doctypes/code-copy.md) 等） | 対象規約に合わせて下書き → **コミット・投稿の前（ファイル編集は完了・コミット前）に** `inspect`（既存日本語の改稿は `compare` も）で検査し修正 → そのまま完了（3部報告は省略し、`not_run` は1行で伝える） |
+| 書く（執筆依頼）           | [drafting.md](references/drafting.md)（必要に応じて [genres.md](references/genres.md) や下の文書型）                                                                    | 読み手・目的・構成を決めて執筆 → 全体を `inspect` で検査 → 引っかかりを修正して報告                                                                                                                       |
+| 直す・推敲する             | [editing.md](references/editing.md)（口調調整は [genres.md](references/genres.md) も参照）                                                                              | 原文を通読し `inspect` → 判断して修正 → `compare`（`original` 付き）と `inspect` で検証して報告（診断だけで止めない）                                                                                     |
+| 診断する                   | [evaluation.md](references/evaluation.md)                                                                                                                               | 全チェックで `inspect` → 全文を通読し所見を返す（依頼されるまで本文を書き換えない）                                                                                                                       |
+| 表記を整える               | [notation.md](references/notation.md)                                                                                                                                   | `checks: ["notation"]` と対象規約で `inspect` → 表記のみ修正 → `compare` で数値・名称の変化がないか確認して報告                                                                                           |
+| 声で届ける                 | [spoken.md](references/spoken.md)（用途に応じて下の文書型）                                                                                                             | 聞き手・画面の有無・口調を決めて執筆 → 表示用の本文を `inspect` で検査 → 元の原稿があれば `compare` で照合 → 読みと尺の未確認を添えて報告                                                                 |
 
 「話し言葉にして」「柔らかい口調に」と頼まれたら、耳で聞く原稿（[spoken.md](references/spoken.md)）か、読む文章の口調調整（[genres.md](references/genres.md)）かを先に確かめます。
 読む文章には、見出しや URL の除去、読みと尺の報告を持ち込みません。
@@ -71,7 +71,7 @@ thorough を求められたときに手順を黙って省きません。
 - **quick（既定）**: 通常の依頼で使います。
   読み手・目的・構成を頭の中で整理し、依頼に合うチェックで `inspect` を1回以上呼んで引っかかりを直します。
 - **thorough**: 「しっかり」「丁寧に」と頼まれたとき、数千字超の長文、社外公開や決裁・契約など誤りの影響が大きい文書で使います。
-  構成を書き出して全チェックで `inspect` し、6観点（読み手・意味・構成・読みやすさ・表現・表記）を点検します。推敲では `compare` と再 `inspect` で、原文のない新規執筆では再 `inspect` で検証して通常の3部報告を返し（[editing.md](references/editing.md)）、0〜100点の採点と所見は診断の thorough 時または採点・評価を明示依頼されたときに返します（[evaluation.md](references/evaluation.md)）。
+  構成を書き出して全チェックで `inspect` し、6観点（読み手・意味・構成・読みやすさ・表現・表記）を点検します。推敲では `compare` と再 `inspect` で、原文のない新規執筆では再 `inspect` で検証し、開発作業の一部であっても thorough を求められたときは省略せず通常の3部報告を返します（[editing.md](references/editing.md)）。0〜100点の採点と所見は診断の thorough 時または採点・評価を明示依頼されたときに返します（[evaluation.md](references/evaluation.md)）。
 
 ## ワークフロー
 
@@ -87,9 +87,9 @@ thorough を求められたときに手順を黙って省きません。
 4. **判断して直す**: 報告は `not_run` と `cut` → `conventions` → `findings`（`critical`・`warn`・`info` の順）で読みます。
    迷う指摘は `reference` が指す節を確認してから「直す・残す・聞く」を決めます。
 5. **検証して反映・報告する**: 既存の日本語文を改稿したときは `compare`（`original` 付き。`stance` を使う文書では同じ `stance` も渡す）で数値・名称・確信度・文末の意図せぬ変化を確認し、`inspect` を再実行します（他言語からの新規翻訳では `compare` に他言語原文を渡さず、プレースホルダー・数値・条件を目視照合します）。
-   新たな指摘が出なくなるか同じ箇所で修正が行き来したら止め、コミット・投稿・保存へ反映します。
-   - **執筆・推敲が主目的の依頼**: 変えた点・残した点（理由付き）・確かめられなかった点（`not_run` と目視外）を3部構成で報告します。
-   - **開発作業の一部として書いたとき**: 3部構成の詳細報告は省いて作業を進めます（確認が必要な疑問点がある場合と、検査結果に言及するときの `not_run` 明示のみ行います）。
+   新たな指摘が出なくなるか同じ箇所で修正が行き来したら止め、その操作が作業に含まれる場合はコミット・投稿・保存へ反映します（下書きのみの依頼では実行しません）。
+   - **執筆・推敲が主目的の依頼（または thorough 指定時）**: 変えた点・残した点（理由付き）・確かめられなかった点（`not_run` と目視外）を3部構成で報告します。
+   - **開発作業の一部として書いたとき（quick）**: 3部構成の詳細報告は省いて作業を進めます。`not_run` が空でなければ未検査のルール名を最後の返答に1行添え、確認が必要な疑問点があれば依頼者に聞きます。
 
 ## 参照マップ（必要なファイルだけ開く）
 
