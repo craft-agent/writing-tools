@@ -623,6 +623,17 @@ and every entry point checks them the same way.
   A phrase whose shorter form changes the meaning, or that one register or
   field uses as its plain word, stays off the lists; a vague buzzword or a
   metaphor is a choice of tone, and its rule is off until `rules` names it.
+- **Wording that hides an exact operation, term or boundary is not a house
+  style either.** Spoken shorthand, often carried over from English, blurs
+  what technical, business and general prose has to state exactly. The rules
+  below report it on by default, at `info`, outside `essay`, which turns them
+  off because casual and figurative wording belongs to personal voice. Each
+  pattern requires a technical frame and stays quiet without one, at the cost
+  of missing some casual wording:
+  - `casual_wago` reports `足す` only on a technical or document word, a Latin
+    identifier or inline code (`オプションを足す` for `追加する`, never
+    `花を足す` or `1 を足す`), and its other verbs only on technical objects
+    (`API を叩く` for `呼び出す`).
 - **No caller, harness or agent is named** in the tool, its descriptions, its
   messages or the skill. The tool reports; what a caller does with a finding
   is the caller's.
@@ -654,8 +665,9 @@ and every entry point checks them the same way.
   it and `inspect` refuses it, so a call never compares by accident.
 - **`genre`** is `general` (the default), `technical`, `business` or `essay`.
   It moves the thresholds of the length and rhythm checks and turns off the
-  formatting checks a genre expects to use (lists in technical writing, for
-  one); it never selects a convention.
+  checks a genre expects to use (lists in technical and business writing;
+  casual wago in essays); it never selects a
+  convention.
 - **`stance`** is `advice`, `rule` or `explanation`, and is unset by default.
   When given, a sentence ending that contradicts it (a recommendation in a
   rule, a request in an explanation) is reported, and `compare` reports an

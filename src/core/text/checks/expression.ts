@@ -16,6 +16,7 @@ import { findStanceEnding } from "./stance"
 import { STOCK_PHRASES } from "./stock"
 import { findInanimateSubject } from "./subject"
 import { TRANSLATIONESE } from "./translationese"
+import { findCasualWago } from "./wago"
 
 /** The `register` rule: a convention rule on by default that needs no morphology, explained in `expression.md`. */
 const REGISTER_RULE: RuleSpec = {
@@ -79,6 +80,10 @@ const FINDING_RULES: readonly FindingRule[] = [
   {
     spec: rule("translationese", "info"),
     find: ({ doc }) => findRewrites(readableLines(doc), "translationese", TRANSLATIONESE),
+  },
+  {
+    spec: rule("casual_wago", "info", { genres: ["general", "technical", "business"] }),
+    find: ({ doc }) => findCasualWago(doc, readableLines(doc)),
   },
   {
     spec: rule("repeated_lead", "info", { morphology: true }),
