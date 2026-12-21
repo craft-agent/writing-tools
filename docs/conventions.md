@@ -638,6 +638,10 @@ and every entry point checks them the same way.
     `サンドボックス`) never on the head of a longer word (`根本`, `塩梅`), and
     a `枝` that a plant or a tree also takes only beside a VCS word in its
     sentence.
+  - `personification` reports a refusal (`空の引数を渡すと断られる`) only with
+    software evidence and no person or offer in its sentence, and its other
+    verbs (`型検査で怒られる`, `コアは呼び出し元を知らない`) only on a software
+    tool, component or input, in a sentence that names no person.
 - **No caller, harness or agent is named** in the tool, its descriptions, its
   messages or the skill. The tool reports; what a caller does with a finding
   is the caller's.
@@ -670,7 +674,7 @@ and every entry point checks them the same way.
 - **`genre`** is `general` (the default), `technical`, `business` or `essay`.
   It moves the thresholds of the length and rhythm checks and turns off the
   checks a genre expects to use (lists in technical and business writing;
-  casual wago in essays); it never selects a
+  casual wago and personification in essays); it never selects a
   convention.
 - **`stance`** is `advice`, `rule` or `explanation`, and is unset by default.
   When given, a sentence ending that contradicts it (a recommendation in a
@@ -684,13 +688,13 @@ and every entry point checks them the same way.
 
 ## Checks
 
-| Check         | Reports                                                                                                                                               |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `notation`    | typography and spelling: spacing, widths, punctuation, quotation marks, ranges, long vowels, counters, sentence line breaks                           |
-| `expression`  | stock phrasing, translationese, casual wago, monotonous rhythm and endings, repeated openings and words, formatting density, wording and register mix |
-| `readability` | long sentences, runs of kanji, short clauses in a row, chained の, double negatives, lists buried in a sentence                                       |
-| `outline`     | an inventory: the headings with their levels and section sizes, and the share of bold, list and heading lines                                         |
-| `terms`       | an inventory: acronyms, katakana words and Latin names, the forms of each, how often each appears and whether it is glossed                           |
+| Check         | Reports                                                                                                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notation`    | typography and spelling: spacing, widths, punctuation, quotation marks, ranges, long vowels, counters, sentence line breaks                                            |
+| `expression`  | stock phrasing, translationese, casual wago, personification, monotonous rhythm and endings, repeated openings and words, formatting density, wording and register mix |
+| `readability` | long sentences, runs of kanji, short clauses in a row, chained の, double negatives, lists buried in a sentence                                                        |
+| `outline`     | an inventory: the headings with their levels and section sizes, and the share of bold, list and heading lines                                                          |
+| `terms`       | an inventory: acronyms, katakana words and Latin names, the forms of each, how often each appears and whether it is glossed                                            |
 
 `compare` runs the `revision` check: numbers, names and content words found
 in only one of the two texts, obligation, conjecture and emphasis markers

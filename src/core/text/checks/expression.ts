@@ -9,6 +9,7 @@ import { BUZZWORD_REASON, METAPHOR_REASON, METAPHOR_VERBS, VAGUE_BUZZWORDS } fro
 import { findRepeatedLead } from "./lead"
 import { findLexicalRepetition } from "./lexical"
 import { readableLines } from "./lines"
+import { findPersonification } from "./personification"
 import { findRewrites, findWords } from "./phrases"
 import { findRegister } from "./register"
 import { findChoppySentences, findEndingRepetition, findUniformSentenceLength } from "./rhythm"
@@ -84,6 +85,10 @@ const FINDING_RULES: readonly FindingRule[] = [
   {
     spec: rule("casual_wago", "info", { genres: ["general", "technical", "business"] }),
     find: ({ doc }) => findCasualWago(doc, readableLines(doc)),
+  },
+  {
+    spec: rule("personification", "info", { genres: ["general", "technical", "business"] }),
+    find: ({ doc }) => findPersonification(doc, readableLines(doc)),
   },
   {
     spec: rule("repeated_lead", "info", { morphology: true }),

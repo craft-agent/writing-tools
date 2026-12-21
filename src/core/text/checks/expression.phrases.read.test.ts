@@ -5,7 +5,16 @@ import { writingTextRead } from "../read"
 const CTX = { cwd: process.cwd() }
 
 /** The rules this file looks at; the others of the expression check may also report on its text. */
-const WORDING_RULES = ["stock_phrase", "translationese", "vague_buzzword", "metaphor_verb", "contrast_overuse", "emoji"]
+const WORDING_RULES = [
+  "stock_phrase",
+  "translationese",
+  "casual_wago",
+  "personification",
+  "vague_buzzword",
+  "metaphor_verb",
+  "contrast_overuse",
+  "emoji",
+]
 
 const TEXT = [
   "# 運用の見直し",
@@ -16,6 +25,7 @@ const TEXT = [
   "",
   "- 再起動することによって直ります",
   "- 本番の変更は、速さではなく手順を重く見る",
+  "- 引数を足すと断られます",
 ].join("\n")
 
 /** The wording findings of an inspect call, as rule, severity, line, column and reference. */
@@ -25,7 +35,7 @@ async function wording(args: Record<string, unknown> = {}) {
 }
 
 describe("writing_text_read with the phrase and wording rules", () => {
-  test("reports the stock phrases and translationese by default, at the phrase", async () => {
+  test("reports the stock phrases, translationese, wago verbs and personification by default, at the phrase", async () => {
     const found = await wording()
     expect(
       found.map(({ rule, severity, line, column, reference }) => [rule, severity, line, column, reference]),
@@ -34,12 +44,16 @@ describe("writing_text_read with the phrase and wording rules", () => {
       ["translationese", "info", 3, 11, "expression.md#translationese"],
       ["stock_phrase", "info", 3, 24, "expression.md#stock_phrase"],
       ["translationese", "info", 7, 6, "expression.md#translationese"],
+      ["casual_wago", "info", 9, 3, "expression.md#casual_wago"],
+      ["personification", "info", 9, 9, "expression.md#personification"],
     ])
     expect(found.map(({ reason }) => reason)).toEqual([
       '"まず最初に": "まず" says the same',
       '"することができ": "でき" says the same',
       '"各チームごと": say 各 or ごと, not both',
       '"することによって": "することで" says the same',
+      'casual wago "引数を足す"; "追加する" or "加える" is the standard technical wording',
+      'personified "断られます"; state the error, status or rejection condition (such as "エラーが発生する" or "拒否される")',
     ])
   })
 
@@ -54,12 +68,14 @@ describe("writing_text_read with the phrase and wording rules", () => {
       ["contrast_overuse", 5],
       ["emoji", 5],
       ["translationese", 7],
+      ["casual_wago", 9],
+      ["personification", 9],
     ])
     expect(found.every(({ severity }) => severity === "info")).toBe(true)
   })
 
   test("leaves a rule out when `exclude_rules` names it", async () => {
-    const found = await wording({ exclude_rules: ["stock_phrase", "translationese"] })
+    const found = await wording({ exclude_rules: ["stock_phrase", "translationese", "casual_wago", "personification"] })
     expect(found).toEqual([])
   })
 })
