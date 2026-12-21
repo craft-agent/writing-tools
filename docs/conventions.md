@@ -623,6 +623,25 @@ and every entry point checks them the same way.
   A phrase whose shorter form changes the meaning, or that one register or
   field uses as its plain word, stays off the lists; a vague buzzword or a
   metaphor is a choice of tone, and its rule is off until `rules` names it.
+- **Wording that hides an exact operation, term or boundary is not a house
+  style either.** Spoken shorthand, often carried over from English, blurs
+  what technical, business and general prose has to state exactly. The rules
+  below report it on by default, at `info`, outside `essay`, which turns them
+  off because casual and figurative wording belongs to personal voice. Each
+  pattern requires a technical frame and stays quiet without one, at the cost
+  of missing some casual wording:
+  - `casual_wago` reports `足す` only on a technical or document word, a Latin
+    identifier or inline code (`オプションを足す` for `追加する`, never
+    `花を足す` or `1 を足す`), and its other verbs only on technical objects
+    (`API を叩く` for `呼び出す`).
+  - It reports a calque (`作業用の枝` for `ブランチ`, `砂場の外で実行` for
+    `サンドボックス`) never on the head of a longer word (`根本`, `塩梅`), and
+    a `枝` that a plant or a tree also takes only beside a VCS word in its
+    sentence.
+  - `personification` reports a refusal (`空の引数を渡すと断られる`) only with
+    software evidence and no person or offer in its sentence, and its other
+    verbs (`型検査で怒られる`, `コアは呼び出し元を知らない`) only on a software
+    tool, component or input, in a sentence that names no person.
 - **No caller, harness or agent is named** in the tool, its descriptions, its
   messages or the skill. The tool reports; what a caller does with a finding
   is the caller's.
@@ -654,8 +673,9 @@ and every entry point checks them the same way.
   it and `inspect` refuses it, so a call never compares by accident.
 - **`genre`** is `general` (the default), `technical`, `business` or `essay`.
   It moves the thresholds of the length and rhythm checks and turns off the
-  formatting checks a genre expects to use (lists in technical writing, for
-  one); it never selects a convention.
+  checks a genre expects to use (lists in technical and business writing;
+  casual wago and personification in essays); it never selects a
+  convention.
 - **`stance`** is `advice`, `rule` or `explanation`, and is unset by default.
   When given, a sentence ending that contradicts it (a recommendation in a
   rule, a request in an explanation) is reported, and `compare` reports an
@@ -668,13 +688,13 @@ and every entry point checks them the same way.
 
 ## Checks
 
-| Check         | Reports                                                                                                                                  |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `notation`    | typography and spelling: spacing, widths, punctuation, quotation marks, ranges, long vowels, counters, sentence line breaks              |
-| `expression`  | stock phrasing, translationese, monotonous rhythm and endings, repeated openings and words, formatting density, wording and register mix |
-| `readability` | long sentences, runs of kanji, short clauses in a row, chained の, double negatives, lists buried in a sentence                          |
-| `outline`     | an inventory: the headings with their levels and section sizes, and the share of bold, list and heading lines                            |
-| `terms`       | an inventory: acronyms, katakana words and Latin names, the forms of each, how often each appears and whether it is glossed              |
+| Check         | Reports                                                                                                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notation`    | typography and spelling: spacing, widths, punctuation, quotation marks, ranges, long vowels, counters, sentence line breaks                                            |
+| `expression`  | stock phrasing, translationese, casual wago, personification, monotonous rhythm and endings, repeated openings and words, formatting density, wording and register mix |
+| `readability` | long sentences, runs of kanji, short clauses in a row, chained の, double negatives, lists buried in a sentence                                                        |
+| `outline`     | an inventory: the headings with their levels and section sizes, and the share of bold, list and heading lines                                                          |
+| `terms`       | an inventory: acronyms, katakana words and Latin names, the forms of each, how often each appears and whether it is glossed                                            |
 
 `compare` runs the `revision` check: numbers, names and content words found
 in only one of the two texts, obligation, conjecture and emphasis markers

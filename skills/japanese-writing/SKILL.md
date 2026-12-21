@@ -1,6 +1,6 @@
 ---
 name: japanese-writing
-description: "Use when writing, revising, diagnosing or normalizing Japanese text: documents, READMEs, specs, commit messages, GitHub issues, PR descriptions and review comments, release notes, code comments and docstrings, UI/error messages and localization strings (i18n), articles, reports, minutes, emails, slide outlines, and text written to be heard (video narration, TTS scripts and spoken replies). Triggers include 読みやすくして, 自然な日本語に, 推敲して, 校正して, 診断して, AIっぽさを消して, 表記を揃えて, 表記ゆれを直して, 書き直した文を確認して, ナレーション原稿, 読み上げ用に, 話し言葉にして, 柔らかい口調に. Inspects drafts with writing_text_read and compares revisions with their original so that numbers, names and hedges are not lost, holding no house style beyond the request, the target's own conventions and the text's consistency. Not for ordinary chat replies, English-only targets, Markdown formatting alone, or producing audio, subtitle timing and video editing."
+description: "Use when writing, revising, diagnosing or normalizing Japanese text: documents, READMEs, specs, commit messages, GitHub issues, PRs and review comments, release notes, code comments and docstrings, UI/error copy and i18n strings, articles, reports, minutes, emails, slides, and spoken scripts (narration, TTS, voice replies). Triggers include 読みやすくして, 自然な日本語に, 推敲して, 校正して, 診断して, AIっぽさを消して, 表記を揃えて, 表記ゆれを直して, 書き直した文を確認して, ナレーション原稿, 読み上げ用に, 話し言葉にして, 柔らかい口調に. Keeps established Sino-Japanese and katakana technical terms instead of casual wago or literal calques (追加する not 足す, ブランチ not 枝, サンドボックス not 砂場, 呼び出す not 叩く) and states exact errors or boundaries instead of personification (エラーが発生する/拒否される not 断られる/怒られる/嫌う/知らない), in deliverables and technical chat replies alike. Inspects drafts with writing_text_read and compares revisions without imposing a house style; a short routine chat reply follows these rules without calling the tool. Not for English-only targets, Markdown-only edits, or audio/video production."
 metadata:
   toolset: text
 ---
@@ -10,7 +10,8 @@ metadata:
 日本語の成果物（コミット・タグメッセージ、GitHub Issue・PR・レビューコメント・リリースノート、仕様書・設計書・README、コードコメント・TSDoc/Docstring・UI/エラー文言・翻訳リソース `i18n`）を書く・直す・診断するときに使います。
 記事・エッセイ、報告書・議事録・手順書・企画書・メール・スライド構成、SNS 投稿・個人メッセージ、動画ナレーション台本・読み上げ原稿・会話の音声応答も同様に対象です。
 開発作業や文書作成の中でこれらの日本語テキストを作成・更新するときは、コミット・投稿・作業完了の前にこのスキルで下書きを検査します。
-文字での通常のチャット応答（雑談や作業結果の口頭報告のみ）、英語のみで書く対象、日本語の執筆・修正を伴わない Markdown 整形のみの作業、音声・映像制作や字幕タイムコード作成には使いません。
+英語のみで書く対象、日本語の執筆・修正を伴わない Markdown 整形のみの作業、音声・映像制作や字幕タイムコード作成には使いません。
+通常の短いチャット応答（作業結果の報告やコード解説の返答のみ）では毎回 `writing_text_read` を呼ぶ必要はありませんが、下の「絶対に守る5規律」（特に規律1の大人の語彙・非擬人化）はチャット応答でもそのまま守ります。
 
 目的は人工的な文体を押し付けることではなく、**事実と論理の正確さを保ちつつ、読み手の負担になる癖だけを引き算で取り除くこと**です。
 検査にはツール `writing_text_read`（`inspect` / `compare`）を使い、スクリプトは自作しません。
@@ -30,10 +31,15 @@ metadata:
 
 ## 絶対に守る5規律
 
-1. **大人の語彙・専門用語を使う（過剰な和語化・幼児化の禁止）**:
-   定着した二字漢語・複合動詞・カタカナ技術語を、小学校の作文のような和語や回りくどい説明句へ崩しません（例: `コントラクト`→`契約`、`パッケージ`→`部品`、`ルート`→`道筋`、`追加`→`足す`、`適用`→`当てる`、`再起動`→`止めて動かし直す`、`調査結果`→`調べたこと`）。
-   想定読者が共有している用語へ不要な括弧注釈（開発者向け文書での `ルート（URL のパス）` など）も付けません。
-   例外は「やさしい日本語」を明示的に依頼されたときだけです。
+1. **大人の語彙・定着したカタカナ技術語を使い、エラーや挙動を擬人化しない（和語崩し・字義直訳・対人比喩の禁止）**:
+   - **カタカナ技術用語の無理な和語直訳の禁止**: 日本語の開発現場で定着しているカタカナ外来語を、英語の字義どおりの物理的な大和言葉・日常名詞へ直訳しません。
+     例: `ブランチ`→×`枝`、`ワーキングツリー／作業ツリー`→×`作業木`、`ルート`→×`根／根っこ／道筋`、`サンドボックス`→×`砂場`、`ペイロード`→×`積み荷`、`フラグ`→×`旗`、`ラッパー／エンベロープ`→×`包み／封筒`、`コンテナ`→×`器`、`パッケージ／モジュール／プラグイン`→×`部品`、`コントラクト／Promise`→×`契約／約束`、`ハンドシェイク`→×`握手`、`フットプリント`→×`足跡`、`チェリーピック`→×`つまみ食い`、`マイグレーション`→×`引っ越し`、`ソルト`→×`塩`、`フック`→×`引っ掛け`。
+   - **漢語動詞の和語崩し・口語俗語の禁止**: 定着した二字漢語・複合動詞を、小学校の作文のような基礎和語や回りくどい説明句、口語俗語へ崩しません（算術の `1を足す` や定着慣用の `パッチを当てる` を除く）。
+     例: `追加する／加える`→×`足す`、`適用する`→×`当てる`、`削除する`→×`消す`、`再起動する`→×`止めて動かし直す`、`呼び出す／実行する`→×`叩く`、`送信する／実行する`→×`投げる`、`出力する`→×`吐く`、`参照する／読み取る`→×`見に行く／覗く`、`消費する`→×`食う`、`渡す／入力する`→×`食わせる`、`失敗する`→×`こける`、`調査結果`→×`調べたこと`。
+   - **異常系・システム挙動の擬人化禁止**: 英語の _is refused / complains / dislikes / knows no / dies / gives up / lives in_ 等に引きずられて、プログラムのエラー・拒否・制約・配置を対人反応や感情の語で書きません。実際に起きるエラー・状態・仕様境界で書きます。
+     例: `エラーが発生する／拒否される／受け付けない`→×`断られる／断る`、`エラーや警告が出る`→×`怒られる／文句を言う`、`受け付けない／エラーになる`→×`嫌う／嫌がる`、`関知しない／依存しない／未対応である`→×`〜を知らない`、`異常終了する／停止している`→×`死ぬ`、`応答しなくなる`→×`黙る`、`処理を打ち切る`→×`諦める`、`配置・定義されている`→×`住んでいる`、`問い合わせる／通知する`→×`聞く／教える`。
+   - これらの対応は書くときの指針で、`writing_text_read` の `casual_wago`・`personification` が指摘するのは、文脈から技術的な用法と確かめられる一部だけです。指摘がなくても、ここに挙げた崩し方は避けます。
+   - 想定読者が共有している用語へ不要な括弧注釈（開発者向け文書での `ルート（URL のパス）` など）も付けません。例外は「やさしい日本語」を明示的に依頼されたときだけです。
 2. **自然な呼吸と読点・改行を保つ（「一文一義」≠「単文のぶつ切り」）**:
    同じ主語の前提・属性、背景から変化への導入、行動と直後の反応まで途中で句点（「。」）で刻まず、連用形や接続助詞で自然な複文に結びます。
    短い単文の主語・目的語ごとに機械的な読点（「、」）を打たず、情景や発言の直後に意味を解説する答え合わせや、末尾の予防線ラッシュも避けます。

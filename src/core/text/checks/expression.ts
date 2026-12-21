@@ -9,6 +9,7 @@ import { BUZZWORD_REASON, METAPHOR_REASON, METAPHOR_VERBS, VAGUE_BUZZWORDS } fro
 import { findRepeatedLead } from "./lead"
 import { findLexicalRepetition } from "./lexical"
 import { readableLines } from "./lines"
+import { findPersonification } from "./personification"
 import { findRewrites, findWords } from "./phrases"
 import { findRegister } from "./register"
 import { findChoppySentences, findEndingRepetition, findUniformSentenceLength } from "./rhythm"
@@ -16,6 +17,7 @@ import { findStanceEnding } from "./stance"
 import { STOCK_PHRASES } from "./stock"
 import { findInanimateSubject } from "./subject"
 import { TRANSLATIONESE } from "./translationese"
+import { findCasualWago } from "./wago"
 
 /** The `register` rule: a convention rule on by default that needs no morphology, explained in `expression.md`. */
 const REGISTER_RULE: RuleSpec = {
@@ -79,6 +81,14 @@ const FINDING_RULES: readonly FindingRule[] = [
   {
     spec: rule("translationese", "info"),
     find: ({ doc }) => findRewrites(readableLines(doc), "translationese", TRANSLATIONESE),
+  },
+  {
+    spec: rule("casual_wago", "info", { genres: ["general", "technical", "business"] }),
+    find: ({ doc }) => findCasualWago(doc, readableLines(doc)),
+  },
+  {
+    spec: rule("personification", "info", { genres: ["general", "technical", "business"] }),
+    find: ({ doc }) => findPersonification(doc, readableLines(doc)),
   },
   {
     spec: rule("repeated_lead", "info", { morphology: true }),
