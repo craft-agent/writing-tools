@@ -1,5 +1,6 @@
 import type { TextDocument } from "../model"
 import type { RawFinding } from "../rules"
+import { findCalques } from "./calque"
 import { CODE_CHAR, CODE_LOOKBEHIND, DIGIT, GAP, IS_SPACE, KATAKANA, SPACE, UNITS } from "./chars"
 import { CLAUSE_BREAKS, clauseIndex, type ClauseIndex } from "./clause"
 import type { LineView } from "./lines"
@@ -121,8 +122,9 @@ const TRAILING_CODE = new RegExp(`(?:${CODE_CHAR}|${SPACE})+$`)
 const RESTART_TARGETS = `(?:サーバ|サーバー|アプリ|アプリケーション|コンテナ|デーモン|データベース|ゲートウェイ|プロキシ|ポッド|DB|VM|仮想マシン|Pod|(?<!${KATAKANA}|\\p{Script=Han})(?:プロセス|サービス|ワーカー|ジョブ|インスタンス))`
 
 /**
- * The framed patterns `casual_wago` reports besides `足す`, as the package's
- * own list: spoken wago verbs substituted for Sino-Japanese verbs.
+ * The framed patterns `casual_wago` reports besides `足す` and the noun
+ * calques of `CALQUE_PATTERNS`, as the package's own list: spoken wago verbs
+ * substituted for Sino-Japanese verbs.
  */
 export const WAGO_PATTERNS: readonly WagoPattern[] = [
   {
@@ -268,11 +270,14 @@ function dedupe(candidates: Candidate[]): RawFinding[] {
 
 /**
  * The `casual_wago` findings: spoken wago verbs substituted for Sino-Japanese
- * verbs (`オプションを足す`, `設定を当てる`, `API を叩く`, `ログを吐く`).
+ * verbs (`オプションを足す`, `設定を当てる`, `API を叩く`, `ログを吐く`) and
+ * literal native-noun calques of established katakana terms (`作業用の枝` for
+ * `ブランチ`, `砂場の外` for `サンドボックス`, `リポジトリの根` for `ルート`).
  */
 export function findCasualWago(doc: TextDocument, lines: readonly LineView[]): RawFinding[] {
   const candidates = lines.filter((line) => HAS_WAGO_CUE.test(line.text))
-  if (candidates.length === 0) return []
+  const calques = findCalques(lines)
+  if (candidates.length === 0 && calques.length === 0) return []
   const indexes = new Map<LineView, ClauseIndex>()
   const clausesOf = (line: LineView): ClauseIndex => {
     let index = indexes.get(line)
@@ -310,8 +315,9 @@ export function findCasualWago(doc: TextDocument, lines: readonly LineView[]): R
       return [candidate(start, end, TASU_INSTEAD, start)]
     }),
   )
+  const nouns = calques.map(({ start, end, instead }) => candidate(start, end, instead))
   const others = WAGO_PATTERNS.flatMap(({ pattern, instead }) =>
     matchesIn(candidates, compile(pattern)).map(({ start, end }) => candidate(start, end, instead)),
   )
-  return dedupe([...tasuVisible, ...tasuCode, ...tasuRelative, ...others])
+  return dedupe([...tasuVisible, ...tasuCode, ...tasuRelative, ...nouns, ...others])
 }

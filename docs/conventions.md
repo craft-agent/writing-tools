@@ -634,6 +634,10 @@ and every entry point checks them the same way.
     identifier or inline code (`オプションを足す` for `追加する`, never
     `花を足す` or `1 を足す`), and its other verbs only on technical objects
     (`API を叩く` for `呼び出す`).
+  - It reports a calque (`作業用の枝` for `ブランチ`, `砂場の外で実行` for
+    `サンドボックス`) never on the head of a longer word (`根本`, `塩梅`), and
+    a `枝` that a plant or a tree also takes only beside a VCS word in its
+    sentence.
 - **No caller, harness or agent is named** in the tool, its descriptions, its
   messages or the skill. The tool reports; what a caller does with a finding
   is the caller's.
@@ -680,13 +684,13 @@ and every entry point checks them the same way.
 
 ## Checks
 
-| Check         | Reports                                                                                                                                  |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `notation`    | typography and spelling: spacing, widths, punctuation, quotation marks, ranges, long vowels, counters, sentence line breaks              |
-| `expression`  | stock phrasing, translationese, monotonous rhythm and endings, repeated openings and words, formatting density, wording and register mix |
-| `readability` | long sentences, runs of kanji, short clauses in a row, chained の, double negatives, lists buried in a sentence                          |
-| `outline`     | an inventory: the headings with their levels and section sizes, and the share of bold, list and heading lines                            |
-| `terms`       | an inventory: acronyms, katakana words and Latin names, the forms of each, how often each appears and whether it is glossed              |
+| Check         | Reports                                                                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notation`    | typography and spelling: spacing, widths, punctuation, quotation marks, ranges, long vowels, counters, sentence line breaks                           |
+| `expression`  | stock phrasing, translationese, casual wago, monotonous rhythm and endings, repeated openings and words, formatting density, wording and register mix |
+| `readability` | long sentences, runs of kanji, short clauses in a row, chained の, double negatives, lists buried in a sentence                                       |
+| `outline`     | an inventory: the headings with their levels and section sizes, and the share of bold, list and heading lines                                         |
+| `terms`       | an inventory: acronyms, katakana words and Latin names, the forms of each, how often each appears and whether it is glossed                           |
 
 `compare` runs the `revision` check: numbers, names and content words found
 in only one of the two texts, obligation, conjecture and emphasis markers
