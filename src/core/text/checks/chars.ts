@@ -35,6 +35,12 @@ export const SPACE = "[ \\u3000]"
 /** A pattern that tests one character for {@link SPACE}. */
 export const IS_SPACE = new RegExp(SPACE)
 
+/** Up to four spaces between the words of a phrase pattern. */
+export const GAP = `${SPACE}{0,4}`
+
+/** A lookbehind that holds after an inline code span, with up to two spaces between them. */
+export const CODE_LOOKBEHIND = `(?<=${CODE_CHAR}${SPACE}{0,2})`
+
 /** A run of fullwidth Latin letters and digits. */
 export const FULLWIDTH_ALNUM_RUN = /[０-９Ａ-Ｚａ-ｚ]+/g
 
