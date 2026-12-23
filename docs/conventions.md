@@ -361,13 +361,19 @@ Every entry point takes the same settings:
   `number`; `min` and `max` bound a `number` or count the items of a `list` or
   `paths`; `values` lists the only words a `text` may be, compared after
   trimming, so a setting that picks one of a few choices is refused when
-  misspelt instead of silently doing nothing. Only `type` is required. Its flag is the name with `_` as `-` (a
-  `boolean` flag takes no value), its variable is `<envPrefix>_<NAME>`
-  uppercased, and its plugin option or setting is the name itself. A flag wins
-  over its variable, an option over its variable, and a blank text or path or
-  empty list counts as unset. A `path` is trimmed; `~` alone or followed by
-  `/` (or the platform separator) stands for the home directory: `HOME` when
-  it is absolute, else the account's.
+  misspelt instead of silently doing nothing.
+  Only `type` is required. Its flag is the name with `_` as `-`, its variable
+  is `<envPrefix>_<NAME>` uppercased, and its plugin option or setting is the
+  name itself. A `boolean` flag alone means `true`, and `--<name>=false` says
+  `false` (after the `=` it takes the words its variable takes): without that
+  form, a caller that hands its settings over as flags could not turn off what
+  a variable turns on. A flag wins over its variable, an option over its
+  variable, and a blank text or path or empty list counts as unset; given as a
+  flag or an option it still wins, so the default applies and not the
+  variable, and a person can undo in one place what the environment sets. A
+  `path` is trimmed; `~` alone or followed by `/` (or the platform separator)
+  stands for the home directory: `HOME` when it is absolute, else the
+  account's.
   The expanded path must be absolute and reaches the tool normalized, without
   a filesystem check. A `paths` value is a list of such paths, comma-separated
   in a flag or variable and an array of strings in a plugin option; items are
